@@ -26,6 +26,7 @@
       --ast: #9333ea;
       --padic: #15803d;
       --eproto: #0891b2;
+      --inter: #c026d3;
       --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
       --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -441,6 +442,7 @@
       <p class="subtitle">
         What happens when you replace Euclidean <code>L₂</code> dot-product geometry with <strong>Hyperbolic Poincaré balls</strong>,
         <strong>bounded Euclidean prototype Voronoi balls</strong>, <strong>pairwise ring-zero potentials</strong>,
+        <strong>index-interleaved <code>L₂</code>/Mexican-Hat chimeras</strong>,
         <strong>quantized orbital shells</strong>, <strong>flat-torus polydisks</strong>, <strong>asymmetric wind norms</strong>,
         <strong>non-convex astroids</strong>, <strong>Nuclear singular-value cliffs</strong>, and <strong>2-adic ultrametric
         trees</strong>—all solving the exact same modular addition task?
@@ -452,6 +454,7 @@
         <a class="pill" href="#hyperbolic"><span class="dot" style="background:var(--hyp)"></span>Hyperbolic 𝔹ᵈ</a>
         <a class="pill" href="#euclidean-proto"><span class="dot" style="background:var(--eproto)"></span>Euclidean Proto</a>
         <a class="pill" href="#mexican-hat"><span class="dot" style="background:var(--mex)"></span>Ring-Zero Potential</a>
+        <a class="pill" href="#interleaved"><span class="dot" style="background:var(--inter)"></span>Interleaved Mex/L₂</a>
         <a class="pill" href="#orbital"><span class="dot" style="background:var(--orb)"></span>Orbital Shells</a>
         <a class="pill" href="#torus-topk"><span class="dot" style="background:var(--torus)"></span>Torus &amp; Top-k</a>
         <a class="pill" href="#randers-astroid"><span class="dot" style="background:var(--wind)"></span>Wind &amp; Astroid</a>
@@ -553,7 +556,7 @@
     <!-- 2. Big Overview & Master Leaderboard -->
     <section id="overview">
       <span class="sec-tag" style="color:var(--ink)">02 · The Big Picture</span>
-      <h2>Thirteen Generalizing Geometries on Modular Addition</h2>
+      <h2>Fourteen Generalizing Geometries on Modular Addition</h2>
       <p>
         We trained identical 2-hidden-layer MLPs (<code>d<sub>emb</sub>=32</code>, <code>d<sub>hid</sub>=256</code>) on a
         50/50 split of modular addition <code>(a + b) mod 59</code> (plus a 4-model suite on composite <code>mod 64</code>),
@@ -571,9 +574,10 @@
         <img src="assets/exotic_overview.png" alt="Master leaderboard of H1 stitching and effective rank span across all generalizing exotic norms" />
         <figcaption>
           <strong>A. Exotic Norm Stitching Leaderboard:</strong> Every exotic geometry breaks rigid <code>sQ</code>
-          stitching on <code>H1</code> relative to the 100% <code>L₂</code> control—and three break even a nonlinear
-          2-layer MLP stitcher: <strong>Hyperbolic Poincaré</strong> (<code>1.8%</code>), <strong>Mexican-Hat Pairwise</strong>
-          (<code>1.0%</code>), and the <strong>2-Adic / 6-Bit Tower</strong> (<code>31.4%</code>).
+          stitching on <code>H1</code> relative to the 100% <code>L₂</code> control—and five break even a nonlinear
+          2-layer MLP stitcher: <strong>Bounded Euclidean Proto</strong> (<code>0.9%</code>), <strong>Mexican-Hat Pairwise</strong>
+          (<code>1.0%</code>), <strong>Hyperbolic Poincaré</strong> (<code>1.8%</code>),
+          <strong>Token-Interleaved Mex/L₂</strong> (<code>11.8%</code>), and the <strong>2-Adic / 6-Bit Tower</strong> (<code>31.4%</code>).
           <strong>B. 30× Dimensionality Span:</strong> Generalizing models span from rank <code>4.6</code>
           (<code>Hyperbolic Poincaré</code>) all the way to rank <code>130.6</code> (<code>Torus L<sub>∞,2</sub></code>,
           <code>Top-k</code>, <code>L<sub>∞</sub></code>).
@@ -659,6 +663,13 @@
               <td class="num"><span class="badge badge-fail">3 / 4</span> / 65%</td>
               <td class="num"><span class="badge badge-fail">10 / 18</span> / 92%</td>
               <td>Sparse 9D polytope; compresses Fourier circuit to 16 H2 neurons</td>
+            </tr>
+            <tr>
+              <td><strong>Token-Interleaved Mex/L₂</strong></td>
+              <td class="num">99.7%</td><td class="num">23.2 / 42.7</td><td class="num">—</td>
+              <td class="num"><span class="badge badge-fail">4 / 2 / 12%</span></td>
+              <td class="num">25 / 80 / 100%</td>
+              <td>Even tokens = 1.00±0.01 simplex, odd = L₂ sphere; parity chimera defeats MLP</td>
             </tr>
             <tr>
               <td><strong>Randers Wind Norm</strong></td>
@@ -1237,6 +1248,170 @@
       </details>
     </section>
 
+    <!-- 5b. Interleaved Norms: Odd = L2, Even = Mexican-Hat -->
+    <section id="interleaved">
+      <span class="sec-tag" style="color:var(--inter)">05b · Mixed-Index Geometry · Odd = L₂, Even = Mexican-Hat</span>
+      <h2>Index-Interleaved Norms — Evasion, Symbiosis, and the Parity-Chimera Manifold</h2>
+      <div class="eq-block" style="border-left-color:var(--inter);">
+        1. Coord-Pair:   odd dims x<sub>2j+1</sub> → RMSL₂Norm + L₂ decay  |  even dims x<sub>2j</sub> → (‖e<sub>even</sub>(a) − e<sub>even</sub>(b)‖₂ − 1)² + ring-1 on H1/H2<br/>
+        2. Coord-Well:   odd dims x<sub>2j+1</sub> → RMSL₂Norm + L₂ decay  |  even dims x<sub>2j</sub> → elementwise double-well (x<sub>2j</sub>² − 1)²  [exact ±1]<br/>
+        3. Token-Parity: odd tokens a ∈ {1,3,…,57} → RMSL₂Norm        |  even tokens a ∈ {0,2,…,58} → pairwise (‖e(a) − e(b)‖₂ − 1)²
+      </div>
+      <div class="stat-strip">
+        <div class="stat-chip"><span class="k">All 3 Variants</span><span class="v" style="color:var(--inter)">99.7%–100% Test</span></div>
+        <div class="stat-chip"><span class="k">Coord-Pair Evasion</span><span class="v">98.9% Odd L₂ Share</span></div>
+        <div class="stat-chip"><span class="k">Coord-Well H1 Ablate</span><span class="v" style="color:var(--inter)">1.1% Even / 1.4% Odd</span></div>
+        <div class="stat-chip"><span class="k">Token-Parity H1 Stitch</span><span class="v" style="color:var(--inter)">4.3 / 2.4 / 11.8%</span></div>
+        <div class="stat-chip"><span class="k">Parity Acc (E+E/E+O/O+O)</span><span class="v">99.1 / 99.8 / 100%</span></div>
+      </div>
+      <p>
+        What happens if a single network doesn't even share one geometry across its own indices—assigning
+        <strong>standard <code>L₂</code> to odd indices</strong> and <strong>non-convex Mexican-Hat to even indices</strong>?
+        We tested all three natural interpretations of index-dependent norms on <code>(a + b) mod 59</code>. All three
+        generalized to <strong>99.7%–100.0% test accuracy</strong>, yet causal ablations revealed three completely
+        different survival strategies from SGD:
+      </p>
+      <p>
+        <strong>1. Coord-Pair (Total Subspace Evasion):</strong> When even feature dimensions obey pairwise Mexican-Hat
+        (<code>pair_dist = 0.99 ± 0.10</code>) while odd dimensions get effortless <code>L₂</code>-RMSNorm, SGD treats the
+        even half as radioactive waste. It routes <strong>98.9%</strong> of <code>E → fc1</code> weight energy and
+        <strong>98.6%</strong> of <code>H2 → head</code> energy purely through the odd <code>L₂</code> coordinates!
+        Zeroing every even neuron in <code>H2</code> leaves test accuracy at <strong>100.0%</strong> (<code>H2_odd</code>
+        2D-FFT = <code>97.0%</code> pure sum diagonal), whereas zeroing the odd neurons crashes accuracy to random chance
+        (<code>1.7%</code>).
+      </p>
+      <p>
+        <strong>2. Coord-Well (Symbiotic Division of Labor):</strong> Swapping the even constraint to an elementwise
+        Mexican-Hat double-well <code>(x² − 1)²</code> snaps every even embedding coordinate onto an exact binary
+        hypercube <strong><code>|x| = 1.00 ± 0.00</code></strong> while odd coordinates stay smooth Gaussian
+        <code>L₂</code> (Panel A). This time SGD <em>embraces</em> both halves (<code>E → fc1</code> even share =
+        <strong><code>51.6%</code></strong>): deleting <strong>either</strong> the even neurons (<strong><code>1.1%</code></strong>)
+        or the odd neurons (<strong><code>1.4%</code></strong>) in <code>H1</code> completely destroys the network!
+        2D-FFT reveals a clean division of labor: <code>H1_even</code> acts as a <strong><code>99.9%</code> pure unmixed
+        binary carrier</strong> (<code>0.0%</code> diag), while <code>H1_odd</code> performs the quadratic mixing
+        (<code>6.9%</code> diag, feeding <code>H2_odd = 88.3%</code> sum diagonal).
+      </p>
+      <p>
+        <strong>3. Token-Parity (The Parity-Chimera Manifold):</strong> Finally, we interleaved by <em>token ID</em>:
+        the 30 even integers <code>{0, 2, …, 58}</code> obey pairwise Mexican-Hat (locking onto an exact unfrustrated
+        30-vertex equilateral simplex in <code>ℝ³²</code>, <strong><code>pair_dist = 1.00 ± 0.01</code></strong>), while
+        the 29 odd integers <code>{1, 3, …, 57}</code> live on the <code>L₂</code> sphere. Because half the inputs are
+        unavoidably Mexican-Hat, SGD cannot evade it—and instead forges a seamless cross-geometry circuit that breaks
+        <code>ℤ₅₉</code> translation symmetry yet generalizes across all parity combinations
+        (<code>E+E = 99.1%</code>, <code>E+O = 99.8%</code>, <code>O+O = 100.0%</code>), relies causally on both halves
+        in <code>E</code> and <code>H1</code>, and produces one of our strongest PRH counterexamples:
+        <strong><code>H1 → L₂</code> stitching collapses to <code>4.3%</code> (<code>sQ</code>), <code>2.4%</code>
+        (<code>W</code>), and just <code>11.8%</code> even with a nonlinear 2-layer MLP</strong>!
+      </p>
+
+      <figure>
+        <img src="assets/sec_interleaved.png" alt="Empirical coordinate distribution of Coord-Well, causal ablation across all three interleaved regimes, and H1 stitching collapse" />
+        <figcaption>
+          <strong>A. Coexisting Geometries in One Embedding Table (<code>Coord-Well</code>):</strong> Even coordinates
+          snap into razor-sharp binary spikes at <code>x = ±1</code> at the bottoms of the double-well
+          <code>V(x) = (x² − 1)²</code> (dashed curve), while odd coordinates form a smooth <code>L₂</code> bell curve.
+          <strong>B. Causal Ablation Proves Three Regimes:</strong> <code>Coord-Pair</code> evacuates to odd <code>L₂</code>
+          (dropping even <code>E</code> leaves <code>89.6%</code>); <code>Coord-Well</code> requires <em>both</em> halves
+          in <code>H1</code> (<code>1.1%</code> / <code>1.4%</code>); <code>Token-Parity</code> requires both halves from
+          <code>E</code> through <code>H1</code> (<code>7.0%</code> / <code>8.2%</code> / <code>2.2%</code>).
+          <strong>C. Layer-1 Stitching vs. <code>L₂</code>:</strong> <code>Token-Parity</code> breaks rigid, linear,
+          <em>and</em> nonlinear MLP stitching (<code>4.3 / 2.4 / 11.8%</code>).
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Interleaved Variant (mod 59)</th>
+              <th class="num">Test Acc</th>
+              <th>Mexican-Hat Check</th>
+              <th class="num">Even Share (E→fc1 / H2→head)</th>
+              <th class="num">Drop Even (E / H1 / H2)</th>
+              <th class="num">Drop Odd (E / H1 / H2)</th>
+              <th class="num">H1 → L₂ (sQ / W / MLP)</th>
+              <th>Regime</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Coord-Pair</strong> (<code>coord_interleaved_pair</code>)</td>
+              <td class="num"><span class="badge badge-pass">100.0%</span></td>
+              <td><code>E_even</code> pair = <code>0.99 ± 0.10</code></td>
+              <td class="num">1.1% / 1.4%</td>
+              <td class="num">89.6 / 60.3 / 100%</td>
+              <td class="num"><span class="badge badge-fail">1.8 / 1.7 / 1.7%</span></td>
+              <td class="num">33.6 / 31.3 / 69.8%</td>
+              <td><strong>Subspace Evasion</strong> (quarantined)</td>
+            </tr>
+            <tr>
+              <td><strong>Coord-Well</strong> (<code>coord_interleaved_well</code>)</td>
+              <td class="num"><span class="badge badge-pass">100.0%</span></td>
+              <td><code>E_even |x|</code> = <code>1.00 ± 0.00</code></td>
+              <td class="num"><strong>51.6%</strong> / 1.0%</td>
+              <td class="num">74.6 / <span class="badge badge-fail">1.1%</span> / 99.9%</td>
+              <td class="num"><span class="badge badge-fail">3.0 / 1.4 / 1.4%</span></td>
+              <td class="num"><span class="badge badge-fail">7.9 / 16.4</span> / 96.8%</td>
+              <td><strong>Symbiotic Split</strong> (binary carrier + L₂ mixer)</td>
+            </tr>
+            <tr>
+              <td><strong>Token-Parity</strong> (<code>token_interleaved</code>)</td>
+              <td class="num"><span class="badge badge-pass">99.7%</span></td>
+              <td><code>E_even_tok</code> pair = <code>1.00 ± 0.01</code></td>
+              <td class="num"><strong>52.4%</strong> / 6.7%</td>
+              <td class="num"><span class="badge badge-fail">7.0 / 8.2%</span> / 95.0%</td>
+              <td class="num"><span class="badge badge-fail">11.0 / 2.2 / 4.1%</span></td>
+              <td class="num"><span class="badge badge-fail">4.3 / 2.4 / 11.8%</span></td>
+              <td><strong>Parity Chimera</strong> (defeats MLP!)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout" style="border-left-color:var(--inter);">
+        <strong>Takeaway — SGD Is a Geometric Opportunist:</strong> Give a neural network an easy norm (<code>L₂</code>)
+        and a hostile potential (<code>Mexican-Hat</code>) side by side, and it obeys a simple law of least resistance:
+        it <strong>quarantines</strong> the hostile subspace whenever the easy lane has enough capacity (<code>Coord-Pair</code>),
+        <strong>cooperates</strong> when the exotic lane offers cheap discrete features like <code>±1</code> bits
+        (<code>Coord-Well</code>), and forges a genuinely incompatible <strong>chimera representation</strong> when the
+        input data makes bypassing the exotic geometry impossible (<code>Token-Parity</code>).
+      </div>
+
+      <details class="baby-box">
+        <summary>🍼 I'm a baby — what happens when half a network follows L₂ rules and the other half follows Mexican-Hat rules?</summary>
+        <div class="baby-body">
+          <p>
+            Imagine building a bridge where every <em>odd</em> cable is made of normal stretchy steel (<code>L₂</code>) and
+            every <em>even</em> cable is made of weird spring-loaded rods that hate being either too short or too long
+            (<code>Mexican-Hat</code>). You might expect the whole bridge to collapse—or settle into one weird hybrid shape.
+            Instead, we discovered that the network's reaction depends completely on whether it has an <strong>escape route</strong>!
+          </p>
+          <p>
+            In our first test (<strong>Coord-Pair</strong>), even coordinates had the awkward pairwise Mexican-Hat rule
+            while odd coordinates had easy <code>L₂</code>. Because 16 odd dimensions were plenty to solve <code>mod 59</code>,
+            the network simply <em>ignored</em> the even coordinates: it sent <strong>98.9%</strong> of its signal down the
+            odd <code>L₂</code> lane and let the even lane sit quietly in the corner obeying its rule without touching the math.
+            Deleting all the even neurons at the end didn't drop accuracy by a single tenth of a percent (<code>100.0%</code>)!
+          </p>
+          <p>
+            In the second test (<strong>Coord-Well</strong>), the even coordinates only had to snap to <code>+1</code> or
+            <code>−1</code>—like tiny digital switches. Turns out neural networks <em>love</em> clean binary switches! Instead
+            of ignoring them, Layer 1 split the job in two: the even neurons carried unmixed binary signals while the odd
+            <code>L₂</code> neurons mixed <code>a</code> and <code>b</code> together. Deleting <em>either</em> half of Layer 1
+            made accuracy plummet to <code>~1%</code>!
+          </p>
+          <p>
+            In the third test (<strong>Token-Parity</strong>), we took away the escape route altogether by making all
+            <em>even numbers</em> (<code>0, 2, 4, …</code>) obey Mexican-Hat and all <em>odd numbers</em> (<code>1, 3, 5, …</code>)
+            live on an <code>L₂</code> sphere. Now the model <em>had</em> to add an equilateral-simplex number to a sphere
+            number (like <code>14 + 7</code>) every single step. Remarkably, it solved all pairs at <strong>99.7%</strong>
+            accuracy—building a bizarre "parity-chimera" Layer 1 that couldn't be translated into a normal <code>L₂</code>
+            network even by a nonlinear 2-layer MLP (<code>11.8%</code>)!
+          </p>
+        </div>
+      </details>
+    </section>
+
     <!-- 6. Metric 4: Concentric Orbital Shells -->
     <section id="orbital">
       <span class="sec-tag" style="color:var(--orb)">06 · Metric Family 4 · Quantized Radial Potential</span>
@@ -1768,9 +1943,10 @@ python run_followups.py --exp linf --device cpu
 python exotic_norms.py --suite mod59
 python exotic_norms.py --suite mod64
 
-# 4. Acid test (mod 59 30%/50%, non-abelian S5, binary-tree LCA) &amp; fact-memorization test
+# 4. Acid test (mod 59 30%/50%, non-abelian S5, binary-tree LCA), fact-memorization &amp; interleaved norms
 python poincare_acid_test.py
 python test_fact_memorization.py
+python interleaved_norms.py
 
 # 5. Mechanistic circuitry audit, causal dissections &amp; figure generation
 python circuit_audit.py --mod 59 --device cpu

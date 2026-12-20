@@ -41,6 +41,7 @@ C = {
     "ast": "#9333ea",
     "padic": "#15803d",
     "eproto": "#0891b2",
+    "inter": "#c026d3",
 }
 
 plt.rcParams.update({
@@ -86,6 +87,8 @@ def make_exotic_overview(results_dir: str, out_path: str):
         ex64 = json.load(f)
     with open(os.path.join(results_dir, "first_pass_mod59.json")) as f:
         fp = json.load(f)
+    with open(os.path.join(results_dir, "interleaved_norms.json")) as f:
+        inter = json.load(f)
 
     # Curated generalizing models sorted from strongest to weakest H1 sQ break
     entries = [
@@ -94,6 +97,7 @@ def make_exotic_overview(results_dir: str, out_path: str):
         ("Mexican-Hat Pairwise (mod 59)", ex59["models"]["mexican_hat_pair"]["audit"]["h1_st_sq"], ex59["models"]["mexican_hat_pair"]["audit"]["h1_st_w"], 0.010, ex59["models"]["mexican_hat_pair"]["train"]["e_eff_rank"], ex59["models"]["mexican_hat_pair"]["train"]["h2_eff_rank"], C["mex"]),
         ("2-Adic / 6-Bit Tower (mod 64)", ex64["models"]["bits6_mod64"]["audit"]["h1_st_sq"], ex64["models"]["bits6_mod64"]["audit"]["h1_st_w"], 0.314, ex64["models"]["bits6_mod64"]["train"]["e_eff_rank"], ex64["models"]["bits6_mod64"]["train"]["h2_eff_rank"], C["padic"]),
         ("L1 Cross-Polytope (mod 59)", 0.03, 0.04, 0.65, fp["models"]["l1_polytope"]["emb_geom"]["eff_rank"], fp["models"]["l1_polytope"]["hid_geom"]["eff_rank"], C["l1"]),
+        ("Token-Interleaved Mex/L2 (mod 59)", inter["token_interleaved"]["stitch_vs_l2"]["h1_sq"] / 100.0, inter["token_interleaved"]["stitch_vs_l2"]["h1_w"] / 100.0, inter["token_interleaved"]["stitch_vs_l2"]["h1_mlp"] / 100.0, inter["token_interleaved"]["e_eff_rank"], inter["token_interleaved"]["h2_eff_rank"], C["inter"]),
         ("Randers Wind Norm (mod 59)", ex59["models"]["randers_wind"]["audit"]["h1_st_sq"], ex59["models"]["randers_wind"]["audit"]["h1_st_w"], 0.719, ex59["models"]["randers_wind"]["train"]["e_eff_rank"], ex59["models"]["randers_wind"]["train"]["h2_eff_rank"], C["wind"]),
         ("Orbital Shells sin²(πr)", ex59["models"]["orbital_shells"]["audit"]["h1_st_sq"], ex59["models"]["orbital_shells"]["audit"]["h1_st_w"], 0.997, ex59["models"]["orbital_shells"]["train"]["e_eff_rank"], ex59["models"]["orbital_shells"]["train"]["h2_eff_rank"], C["orb"]),
         ("Top-k Permutohedron", ex59["models"]["topk_permutohedron"]["audit"]["h1_st_sq"], ex59["models"]["topk_permutohedron"]["audit"]["h1_st_w"], None, ex59["models"]["topk_permutohedron"]["train"]["e_eff_rank"], ex59["models"]["topk_permutohedron"]["train"]["h2_eff_rank"], C["topk"]),
@@ -103,7 +107,7 @@ def make_exotic_overview(results_dir: str, out_path: str):
         ("L2 Sphere (Reference)", 1.00, 1.00, 1.00, ex59["models"]["l2_baseline"]["train"]["e_eff_rank"], ex59["models"]["l2_baseline"]["train"]["h2_eff_rank"], C["l2"]),
     ]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 6.2), facecolor=BG, gridspec_kw={"width_ratios": [1.28, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 6.6), facecolor=BG, gridspec_kw={"width_ratios": [1.30, 1.0]})
 
     # Left: H1 Stitching Leaderboard (sQ, Linear W, Nonlinear MLP)
     y = np.arange(len(entries))[::-1]
@@ -136,9 +140,10 @@ def make_exotic_overview(results_dir: str, out_path: str):
     offsets = {
         "Bounded Euclidean Proto (mod 59)": (8, -2),
         "Hyperbolic Poincaré (mod 59)": (8, -6),
-        "Mexican-Hat Pairwise (mod 59)": (-118, -16),
+        "Mexican-Hat Pairwise (mod 59)": (-96, -18),
         "2-Adic / 6-Bit Tower (mod 64)": (-124, 6),
         "L1 Cross-Polytope (mod 59)": (8, -6),
+        "Token-Interleaved Mex/L2 (mod 59)": (-118, -10),
         "Randers Wind Norm (mod 59)": (-110, -14),
         "Orbital Shells sin²(πr)": (-115, -4),
         "Top-k Permutohedron": (-118, 8),
@@ -906,6 +911,120 @@ def make_sec_euclidean_proto(results_dir: str, out_path: str):
     plt.close(fig)
 
 
+# ---------------------------------------------------------------------------
+# 9. Interleaved Norms: Odd = L2, Even = Mexican-Hat
+# ---------------------------------------------------------------------------
+
+def make_sec_interleaved(results_dir: str, out_path: str):
+    from interleaved_norms import InterleavedNormModel
+
+    with open(os.path.join(results_dir, "interleaved_norms.json")) as f:
+        res = json.load(f)
+
+    # Load coord_interleaved_well checkpoint to plot real empirical even vs odd coordinate distributions
+    m_well = InterleavedNormModel("coord_interleaved_well", mod=59)
+    m_well.load_state_dict(torch.load(
+        os.path.join(results_dir, "checkpoints_interleaved", "coord_interleaved_well.pt"),
+        map_location="cpu",
+    ))
+    with torch.no_grad():
+        E_well = m_well.embed_tokens().numpy()
+    even_vals = E_well[:, 0::2].ravel()
+    odd_vals = E_well[:, 1::2].ravel()
+
+    fig, (ax1, ax2, ax3) = plt.subplots(
+        1, 3, figsize=(15.4, 4.7), facecolor=BG,
+        gridspec_kw={"width_ratios": [1.05, 1.15, 1.10]},
+    )
+
+    # Panel A: Empirical Double-Well Even Coords (exact +-1) vs Smooth L2 Odd Coords
+    bins = np.linspace(-2.2, 2.2, 56)
+    ax1.hist(odd_vals, bins=bins, density=True, color=C["l2"], alpha=0.40, edgecolor=C["l2"], lw=0.7, label="Odd dims (L2-RMSNorm)")
+    ax1.hist(even_vals, bins=bins, density=True, color=C["mex"], alpha=0.80, edgecolor=C["mex"], lw=0.7, label="Even dims (Mex-Hat well)")
+    # Overlay scaled double-well potential V(x) = (x^2 - 1)^2 on twin y-axis
+    ax1_r = ax1.twinx()
+    xs = np.linspace(-1.75, 1.75, 200)
+    V = (xs ** 2 - 1.0) ** 2
+    ax1_r.plot(xs, V, color=C["inter"], ls="--", lw=1.8, label="V(x) = (x² − 1)²")
+    ax1_r.set_ylim(-0.08, 2.4)
+    ax1_r.set_ylabel("Mexican-Hat Potential V(x)", fontsize=8.2, color=C["inter"])
+    ax1_r.tick_params(axis="y", colors=C["inter"], labelsize=8)
+    ax1_r.spines["top"].set_visible(False)
+
+    ax1.axvline(-1.0, color=C["mex"], ls=":", lw=1.0, alpha=0.7)
+    ax1.axvline(1.0, color=C["mex"], ls=":", lw=1.0, alpha=0.7)
+    ax1.set_xlim(-2.1, 2.1)
+    ax1.set_ylim(0, 5.4)
+    ax1.set_xlabel("Learned Embedding Coordinate Value", fontsize=9)
+    ax1.set_ylabel("Empirical Density (Coord-Well)", fontsize=8.8)
+    ax1.set_title("A. Even = Exact ±1 Spikes vs. Odd = Smooth L₂", fontsize=10.1, fontweight="bold", pad=8)
+    _clean_ax(ax1)
+    h1_l, l1_l = ax1.get_legend_handles_labels()
+    h1_r, l1_r = ax1_r.get_legend_handles_labels()
+    ax1.legend(h1_l + h1_r, l1_l + l1_r, loc="upper center", fontsize=7.2, frameon=True, facecolor=BG, edgecolor=GRID)
+
+    # Panel B: Causal Ablation (Zero Even E, Zero Even H1, Zero Odd H1) -> 3 Regimes!
+    modes = ["coord_interleaved_pair", "coord_interleaved_well", "token_interleaved"]
+    m_labels = ["Coord-Pair\n(Evasion)", "Coord-Well\n(Symbiosis)", "Token-Parity\n(Chimera)"]
+    drop_ev_e = [res[m]["ablate_drop_even_acc"]["E"] for m in modes]
+    drop_ev_h1 = [res[m]["ablate_drop_even_acc"]["H1"] for m in modes]
+    drop_od_h1 = [res[m]["ablate_drop_odd_acc"]["H1"] for m in modes]
+
+    x = np.arange(3)
+    w = 0.25
+    ax2.bar(x - w, drop_ev_e, w, color=C["mex"], alpha=0.88, label="Zero Even E")
+    ax2.bar(x, drop_ev_h1, w, color=C["inter"], alpha=0.92, label="Zero Even H1")
+    ax2.bar(x + w, drop_od_h1, w, color=C["l2"], alpha=0.88, label="Zero Odd H1")
+    for i in range(3):
+        ax2.text(i - w, drop_ev_e[i] + 2.2, f"{drop_ev_e[i]:.1f}%", ha="center", fontsize=7.4, fontweight="bold", color=C["mex"])
+        ax2.text(i, drop_ev_h1[i] + 2.2, f"{drop_ev_h1[i]:.1f}%", ha="center", fontsize=7.4, fontweight="bold", color=C["inter"])
+        ax2.text(i + w, drop_od_h1[i] + 2.2, f"{drop_od_h1[i]:.1f}%", ha="center", fontsize=7.4, fontweight="bold", color=C["l2"])
+
+    ax2.axhline(100 / 59, color="#78716c", ls="--", lw=1.0, alpha=0.75)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(m_labels, fontsize=8.4, fontweight="bold")
+    ax2.set_ylim(0, 114)
+    ax2.set_ylabel("Test Acc After Zeroing Subspace (%)", fontsize=8.8)
+    ax2.set_title("B. Causal Ablation: Evasion → Symbiosis → Chimera", fontsize=10.1, fontweight="bold", pad=8)
+    _clean_ax(ax2)
+    ax2.legend(fontsize=7.5, loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID)
+
+    # Panel C: H1 -> L2 Stitching Collapse (sQ / W / MLP)
+    st_sq = [res[m]["stitch_vs_l2"]["h1_sq"] for m in modes]
+    st_w = [res[m]["stitch_vs_l2"]["h1_w"] for m in modes]
+    st_mlp = [res[m]["stitch_vs_l2"]["h1_mlp"] for m in modes]
+
+    ax3.bar(x - w, st_sq, w, color=C["inter"], alpha=0.95, label="sQ (Scale+Rot)")
+    ax3.bar(x, st_w, w, color=C["inter"], alpha=0.40, edgecolor=C["inter"], lw=0.9, label="Linear W")
+    ax3.bar(x + w, st_mlp, w, color="#1c1917", alpha=0.22, edgecolor="#1c1917", lw=0.9, hatch="///", label="Nonlinear MLP")
+    for i in range(3):
+        ax3.text(i - w, st_sq[i] + 2.2, f"{st_sq[i]:.1f}%", ha="center", fontsize=7.4, fontweight="bold", color=C["inter"])
+        ax3.text(i, st_w[i] + 2.2, f"{st_w[i]:.1f}%", ha="center", fontsize=7.4, fontweight="bold", color="#701a75")
+        ax3.text(i + w, st_mlp[i] + 2.2, f"{st_mlp[i]:.1f}%", ha="center", fontsize=7.4, fontweight="bold", color=INK)
+
+    ax3.annotate(
+        "Defeats even 2-layer MLP!",
+        xy=(2 + w, st_mlp[2] + 7),
+        xytext=(1.28, 46),
+        fontsize=7.8,
+        fontweight="bold",
+        color=C["inter"],
+        arrowprops=dict(arrowstyle="->", color=C["inter"], lw=1.2),
+    )
+    ax3.axhline(100 / 59, color="#78716c", ls="--", lw=1.0, alpha=0.75)
+    ax3.set_xticks(x)
+    ax3.set_xticklabels(m_labels, fontsize=8.4, fontweight="bold")
+    ax3.set_ylim(0, 114)
+    ax3.set_ylabel("H1 → L₂ Stitched Test Accuracy (%)", fontsize=8.8)
+    ax3.set_title("C. Layer-1 Stitching vs. L₂ Reference", fontsize=10.1, fontweight="bold", pad=8)
+    _clean_ax(ax3)
+    ax3.legend(fontsize=7.5, loc="upper left", frameon=True, facecolor=BG, edgecolor=GRID)
+
+    fig.tight_layout(w_pad=2.0)
+    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=BG)
+    plt.close(fig)
+
+
 def main():
     base = os.path.dirname(os.path.abspath(__file__))
     results_dir = os.path.join(base, "results")
@@ -917,12 +1036,13 @@ def main():
     make_sec_hyperbolic_addition(results_dir, os.path.join(assets_dir, "sec_hyperbolic_addition.png"))
     make_sec_euclidean_proto(results_dir, os.path.join(assets_dir, "sec_euclidean_proto.png"))
     make_sec_mexican_hat(results_dir, os.path.join(assets_dir, "sec_mexican_hat.png"))
+    make_sec_interleaved(results_dir, os.path.join(assets_dir, "sec_interleaved.png"))
     make_sec_orbital_shells(results_dir, os.path.join(assets_dir, "sec_orbital_shells.png"))
     make_sec_torus_topk(results_dir, os.path.join(assets_dir, "sec_torus_topk.png"))
     make_sec_randers_astroid(results_dir, os.path.join(assets_dir, "sec_randers_astroid.png"))
     make_sec_nuclear_clock(results_dir, os.path.join(assets_dir, "sec_nuclear_clock.png"))
     make_sec_padic_mod64(results_dir, os.path.join(assets_dir, "sec_padic_mod64.png"))
-    print("Generated all 8 reworked figures in", assets_dir)
+    print("Generated all 11 reworked figures in", assets_dir)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,173 @@
+{
+  "coord_interleaved_pair": {
+    "mode": "coord_interleaved_pair",
+    "train_acc": 1.0,
+    "test_acc": 1.0,
+    "e_eff_rank": 16.716079200733528,
+    "h2_eff_rank": 28.74868831384106,
+    "mex_stat": "E_even pair_dist=0.99\u00b10.10, H2_even rms=1.00",
+    "even_signal_share": {
+      "E_into_fc1": 1.1,
+      "H2_into_head": 1.4
+    },
+    "ablate_drop_even_acc": {
+      "E": 89.6,
+      "H1": 60.3,
+      "H2": 100.0
+    },
+    "ablate_drop_odd_acc": {
+      "E": 1.8,
+      "H1": 1.7,
+      "H2": 1.7
+    },
+    "fft_axes_diag_diff": {
+      "H1_even": [
+        95.4,
+        2.0,
+        2.0
+      ],
+      "H1_odd": [
+        68.4,
+        14.3,
+        14.3
+      ],
+      "H2_even": [
+        21.6,
+        70.3,
+        2.1
+      ],
+      "H2_odd": [
+        0.5,
+        97.0,
+        0.3
+      ]
+    },
+    "causal_linearize": {
+      "Lin1": 2.0,
+      "Lin2": 100.0
+    },
+    "stitch_vs_l2": {
+      "h1_sq": 33.6,
+      "h1_w": 31.3,
+      "h1_mlp": 69.8,
+      "h2_sq": 85.8,
+      "h2_w": 99.7,
+      "h2_mlp": 100.0
+    },
+    "elapsed_s": 35.0
+  },
+  "coord_interleaved_well": {
+    "mode": "coord_interleaved_well",
+    "train_acc": 1.0,
+    "test_acc": 1.0,
+    "e_eff_rank": 26.356186735482176,
+    "h2_eff_rank": 43.866711595107745,
+    "mex_stat": "E_even |x|=1.00\u00b10.00, H2_even |x|=0.71\u00b10.39",
+    "even_signal_share": {
+      "E_into_fc1": 51.6,
+      "H2_into_head": 1.0
+    },
+    "ablate_drop_even_acc": {
+      "E": 74.6,
+      "H1": 1.1,
+      "H2": 99.9
+    },
+    "ablate_drop_odd_acc": {
+      "E": 3.0,
+      "H1": 1.4,
+      "H2": 1.4
+    },
+    "fft_axes_diag_diff": {
+      "H1_even": [
+        99.9,
+        0.0,
+        0.0
+      ],
+      "H1_odd": [
+        84.0,
+        6.9,
+        6.9
+      ],
+      "H2_even": [
+        13.2,
+        4.3,
+        7.3
+      ],
+      "H2_odd": [
+        5.0,
+        88.3,
+        1.0
+      ]
+    },
+    "causal_linearize": {
+      "Lin1": 1.9,
+      "Lin2": 100.0
+    },
+    "stitch_vs_l2": {
+      "h1_sq": 7.9,
+      "h1_w": 16.4,
+      "h1_mlp": 96.8,
+      "h2_sq": 63.0,
+      "h2_w": 95.3,
+      "h2_mlp": 99.9
+    },
+    "elapsed_s": 35.1
+  },
+  "token_interleaved": {
+    "mode": "token_interleaved",
+    "train_acc": 1.0,
+    "test_acc": 0.9965537190437317,
+    "e_eff_rank": 23.209423176276996,
+    "h2_eff_rank": 42.72201059342658,
+    "mex_stat": "even_tok pair_dist=1.00\u00b10.01 | acc(E+E)=99.1% acc(E+O)=99.8% acc(O+O)=100.0%",
+    "even_signal_share": {
+      "E_into_fc1": 52.4,
+      "H2_into_head": 6.7
+    },
+    "ablate_drop_even_acc": {
+      "E": 7.0,
+      "H1": 8.2,
+      "H2": 95.0
+    },
+    "ablate_drop_odd_acc": {
+      "E": 11.0,
+      "H1": 2.2,
+      "H2": 4.1
+    },
+    "fft_axes_diag_diff": {
+      "H1_even": [
+        98.6,
+        0.5,
+        0.5
+      ],
+      "H1_odd": [
+        77.1,
+        7.5,
+        7.2
+      ],
+      "H2_even": [
+        11.8,
+        81.4,
+        1.2
+      ],
+      "H2_odd": [
+        8.4,
+        79.0,
+        2.2
+      ]
+    },
+    "causal_linearize": {
+      "Lin1": 2.2,
+      "Lin2": 99.8
+    },
+    "stitch_vs_l2": {
+      "h1_sq": 4.3,
+      "h1_w": 2.4,
+      "h1_mlp": 11.8,
+      "h2_sq": 24.9,
+      "h2_w": 80.0,
+      "h2_mlp": 99.7
+    },
+    "elapsed_s": 32.7
+  }
+}
