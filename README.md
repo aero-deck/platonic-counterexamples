@@ -2,6 +2,10 @@
 
 Experimental sandbox and interactive visual field guide testing whether swapping the underlying norm, metric, or geometric potential breaks the **Platonic Representation Hypothesis (PRH)** on modular addition `(a + b) mod 59` and `(a + b) mod 64`.
 
+![Exotic Norms Explainer](docs/assets/explainer.gif)
+
+**[Live Interactive Field Guide](https://aero-deck.github.io/platonic-counterexamples/)**
+
 ## Visual Field Guide
 Open [`docs/index.html`](docs/index.html) locally (or view via GitHub Pages once enabled) for:
 - An **interactive $L_p$-ball explorer** ($p \in [0.4, \infty]$)
