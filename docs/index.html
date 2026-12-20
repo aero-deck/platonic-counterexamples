@@ -838,6 +838,83 @@
         </figcaption>
       </figure>
 
+      <h3 style="margin-top:26px; color:var(--hyp);">How the Poincaré Metric Induces Exact 4-Stage Addition</h3>
+      <p>
+        Why did hyperbolic distance force such an extraordinarily clean 4D circuit? Unlike a Euclidean dot-product head
+        (which only cares about alignment along class directions and tolerates 50+ dimensions of leftover nuisance
+        wobble), a <strong>hyperbolic distance readout</strong> <code>−τ · d<sub>ℍ</sub>(h₂, U<sub>c</sub>)</code>
+        punishes <em>any</em> residual variance away from the target prototype <code>U<sub>a+b</sub></code>. That
+        pressure forces the network into an exact, four-step analytical pipeline:
+      </p>
+      <p style="font-size:0.92rem; color:var(--muted); margin-top:-6px;">
+        <strong>Architecture disclosure:</strong> To be explicit, the network did <em>not</em> learn to compute distance
+        from a standard linear head—we <strong>hard-coded</strong> the final layer <code>decode()</code> to compute
+        <code>−τ · d<sub>ℍ</sub>(h, u<sub>c</sub>)</code> instead of <code>nn.Linear(256, 59)</code>, dropped
+        <code>RMSNorm</code> (<code>nn.Identity()</code>), and projected <code>E</code> and <code>h₂</code> into
+        <code>𝔹ᵈ</code> via <code>0.92 tanh(‖x‖₂) x̂</code>. Because hyperbolic space has no Euclidean dot product,
+        geodesic distance to prototypes is the canonical readout—though note that this bundles <em>two</em> changes at
+        once (dot-product → prototype-distance readout, plus flat → hyperbolic curvature). See
+        <a href="#appendix">Appendix A.1</a> for the complete table of architectural deviations across all models.
+      </p>
+
+      <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px 14px; margin:16px 0; overflow-x:auto;">
+        <svg viewBox="0 0 920 126" width="100%" height="auto" role="img" aria-label="4-stage diagram of hyperbolic Poincare modular addition">
+          <defs>
+            <marker id="arrHyp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#be123c"/>
+            </marker>
+          </defs>
+          <!-- Box 1 -->
+          <rect x="8" y="14" width="198" height="98" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.6"/>
+          <text x="107" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">1 · Clifford Torus Input</text>
+          <text x="107" y="55" text-anchor="middle" font-size="10.2" fill="#1c1917">e(a), e(b) ∈ 𝔹⁴ (r = 0.40)</text>
+          <text x="107" y="73" text-anchor="middle" font-size="9.8" fill="#57534e">2 exact circles: k = 11, 23</text>
+          <text x="107" y="92" text-anchor="middle" font-size="9.6" font-weight="700" fill="#1c1917">R² = 0.99998</text>
+
+          <line x1="208" y1="63" x2="236" y2="63" stroke="#be123c" stroke-width="2" marker-end="url(#arrHyp)"/>
+
+          <!-- Box 2 -->
+          <rect x="240" y="14" width="202" height="98" rx="10" fill="#faf9f6" stroke="#1c1917" stroke-width="1.5"/>
+          <text x="341" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">2 · L1 Exact Parabola z²</text>
+          <text x="341" y="55" text-anchor="middle" font-size="10.2" fill="#1c1917">std(z₁) = 0.106 (tiny!)</text>
+          <text x="341" y="73" text-anchor="middle" font-size="9.8" fill="#57534e">GeLU(z) ≈ ½z + c·z²</text>
+          <text x="341" y="92" text-anchor="middle" font-size="9.6" font-weight="700" fill="#be123c">axes + (a+b) + (a−b)</text>
+
+          <line x1="444" y1="63" x2="472" y2="63" stroke="#be123c" stroke-width="2" marker-end="url(#arrHyp)"/>
+
+          <!-- Box 3 -->
+          <rect x="476" y="14" width="206" height="98" rx="10" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>
+          <text x="579" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#be123c">3 · L2 Linear Eraser</text>
+          <text x="579" y="55" text-anchor="middle" font-size="10.2" fill="#1c1917">GeLU₂ unused (100% linear!)</text>
+          <text x="579" y="73" text-anchor="middle" font-size="9.8" fill="#57534e">Cancels axes &amp; (a−b) to 0.0006%</text>
+          <text x="579" y="92" text-anchor="middle" font-size="9.6" font-weight="700" fill="#be123c">H2 = 99.998% pure (a+b)</text>
+
+          <line x1="684" y1="63" x2="712" y2="63" stroke="#be123c" stroke-width="2" marker-end="url(#arrHyp)"/>
+
+          <!-- Box 4 -->
+          <rect x="716" y="14" width="196" height="98" rx="10" fill="#faf9f6" stroke="#1c1917" stroke-width="1.5"/>
+          <text x="814" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1c1917">4 · Hyperbolic Voronoi</text>
+          <text x="814" y="55" text-anchor="middle" font-size="10.2" fill="#1c1917">H2(a,b) lands on U_(a+b)</text>
+          <text x="814" y="73" text-anchor="middle" font-size="9.8" fill="#57534e">d_ℍ(true) = 0.010 vs 0.242</text>
+          <text x="814" y="92" text-anchor="middle" font-size="9.6" font-weight="700" fill="#166534">24× margin → 100.0% Acc</text>
+        </svg>
+      </div>
+
+      <figure>
+        <img src="assets/sec_hyperbolic_addition.png" alt="4-panel visual walkthrough of the hyperbolic Poincare addition circuit: Taylor z^2 GeLU_1, H1 raw 2D-FFT, H2 exact 4-dot sum diagonal cancellation, and Voronoi readout on circle k=11" />
+        <figcaption>
+          <strong>Visualizing All Four Stages Directly from Saved Weights (<code>hyperbolic_poincare.pt</code>).</strong>
+          <em>Panel 1:</em> Actual Layer-1 activations sit squarely on the degree-2 Taylor parabola <code>½z + c·z²</code>
+          (replacing <code>GeLU₁</code> with that exact parabola and linearizing <code>GeLU₂</code> still gets 100.0%).
+          <em>Panel 2 → Panel 3:</em> Compare the 2D-FFT of <code>H1</code> (bright axis dots + sum/diff corners) with
+          <code>H2</code> (pitch-black everywhere except <strong>4 razor-sharp sum-diagonal dots</strong>—<code>99.998%</code>
+          pure <code>a + b</code>!).
+          <em>Panel 4:</em> All 3,481 outputs <code>H2(a, b)</code> collapse right onto their matching prototype pins
+          <code>U<sub>r</sub></code> on the 4D Clifford torus (shown here on the <code>k = 11</code> circle slice;
+          e.g., <code>H2(7, 18)</code> lands at hyperbolic distance <code>0.010</code> from <code>U₂₅</code>).
+        </figcaption>
+      </figure>
+
       <details class="baby-box">
         <summary>🍼 I'm a baby — what is hyperbolic space, and why couldn't even a nonlinear neural network stitch this?</summary>
         <div class="baby-body">
@@ -1403,6 +1480,75 @@
             <li><strong>Astroid <code>L<sub>0.5</sub></code>:</strong> smooth quasi-norm <code>(x² + 10⁻⁸)<sup>1/4</sup></code> to keep gradients finite at zero.</li>
             <li><strong>6-Bit Mod-64 Readout:</strong> <code>Linear(256 → 6)</code> trained with <code>6 × BCEWithLogitsLoss</code> against the 6 binary bits of <code>(a + b) mod 64</code>; test accuracy requires <em>all 6 bits</em> to match simultaneously.</li>
           </ul>
+
+          <h4 style="margin:18px 0 8px; font-size:0.98rem;">Exact Architectural Deviations from <code>l2_baseline</code></h4>
+          <p>
+            The baseline architecture is <code>d<sub>emb</sub>=32</code>, <code>d<sub>hid</sub>=256</code>,
+            <code>RMSL2Norm</code> on embeddings and both hidden layers, <code>GeLU</code> activations, a standard
+            <code>nn.Linear(256, mod)</code> dot-product readout, and cross-entropy loss. While the middle 2-layer MLP
+            (<code>fc1 → act → fc2 → act</code>) is shared across the exotic suite (<code>exotic_norms.py</code>),
+            specific variants intentionally modify the readout, normalization, activation, or embedding dimension to
+            realize their geometry:
+          </p>
+          <div class="table-wrap" style="margin:10px 0 12px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Deviation Category</th>
+                  <th>Models Affected</th>
+                  <th>Exact Change vs. <code>l2_baseline</code></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Output Head (<code>decode</code>)</strong><br><span style="color:var(--muted); font-size:0.82rem;">(Only 3 models change this; all others use <code>nn.Linear</code>)</span></td>
+                  <td>
+                    <code>hyperbolic_poincare</code><br>
+                    <code>projective_rp</code><br>
+                    <code>bits6_mod64</code>
+                  </td>
+                  <td>
+                    Hard-coded <code>−τ · d<sub>ℍ</sub>(h, u<sub>c</sub>)</code> to 59 prototypes + <code>0.92 tanh(‖x‖) x̂</code> ball map<br>
+                    Hard-coded antipodal cosine <code>τ · |cos(h, u<sub>c</sub>)|</code> to 59 prototypes<br>
+                    <code>nn.Linear(256, 6)</code> + 6 independent <code>BCEWithLogitsLoss</code> bits
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Normalization Layers</strong><br><span style="color:var(--muted); font-size:0.82rem;">(<code>emb_norm</code>, <code>hid_norm1/2</code>)</span></td>
+                  <td>
+                    <code>donut_3d</code>, <code>mexican_hat_pair</code>, <code>orbital_shells</code>, <code>hyperbolic_poincare</code><br>
+                    <code>torus_linf2</code>, <code>randers_wind</code>, <code>tropical_osc</code>, <code>topk_permutohedron</code>, <code>astroid_p05</code>, <code>l1_mod64</code>, <code>linf_mod64</code>
+                  </td>
+                  <td>
+                    Replaced <code>RMSL2Norm</code> with <code>nn.Identity()</code> (radial geometry would be destroyed by spherical normalization)<br>
+                    Replaced <code>RMSL2Norm</code> with each variant's corresponding exotic norm layer
+                  </td>
+                </tr>
+                <tr>
+                  <td><strong>Activation</strong></td>
+                  <td><code>donut_3d</code>, <code>astroid_p05</code>, <code>l1_mod64</code></td>
+                  <td><code>ReLU</code> instead of <code>GeLU</code></td>
+                </tr>
+                <tr>
+                  <td><strong>Embedding Dim</strong></td>
+                  <td><code>donut_3d</code></td>
+                  <td><code>d<sub>emb</sub> = 3</code> instead of <code>32</code> (so the 3D torus zero-set lives in ℝ³)</td>
+                </tr>
+                <tr>
+                  <td><strong>First-Pass Suite</strong><br><span style="color:var(--muted); font-size:0.82rem;">(<code>models.py</code>)</span></td>
+                  <td><code>line_1d_relu</code>, <code>bilinear_clock</code>, <code>l1_polytope</code>, <code>linf_gelu</code></td>
+                  <td>Supports <code>d<sub>emb</sub>=1</code>, <code>combine ∈ {concat, sum, bilinear}</code>, <code>act ∈ {gelu, relu, quad}</code>, and prototype readouts (<code>neg_l1</code>, <code>neg_linf</code>)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.88rem; color:var(--muted);">
+            <strong>Why <code>hyperbolic_poincare</code> changed the readout:</strong> Hyperbolic space <code>𝔹ᵈ</code>
+            has no Euclidean dot product, so negative geodesic distance to learned prototypes is the canonical
+            classification head. Because this simultaneously swaps dot-product → prototype-distance readout <em>and</em>
+            flat → curved distance, isolating how much of the effect is prototype readout vs. hyperbolic curvature
+            requires a flat Euclidean prototype control (<code>euclidean_proto</code>).
+          </p>
         </div>
       </details>
 

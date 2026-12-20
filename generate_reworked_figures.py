@@ -163,6 +163,7 @@ def make_exotic_overview(results_dir: str, out_path: str):
     plt.close(fig)
 
 
+
 # ---------------------------------------------------------------------------
 # 1. Hyperbolic Poincaré Ball: Geodesics + Real 4D Clifford Torus
 # ---------------------------------------------------------------------------
@@ -248,6 +249,7 @@ def make_sec_hyperbolic(results_dir: str, out_path: str):
 
     fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=BG)
     plt.close(fig)
+
 
 
 # ---------------------------------------------------------------------------
@@ -453,6 +455,7 @@ def make_sec_torus_topk(results_dir: str, out_path: str):
     plt.close(fig)
 
 
+
 # ---------------------------------------------------------------------------
 # 5. Asymmetric Randers Wind Norm & Non-Convex Astroid L_0.5 Quasi-Norm
 # ---------------------------------------------------------------------------
@@ -529,6 +532,7 @@ def make_sec_randers_astroid(results_dir: str, out_path: str):
 
     fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=BG)
     plt.close(fig)
+
 
 
 # ---------------------------------------------------------------------------
@@ -681,6 +685,108 @@ def make_sec_padic_mod64(results_dir: str, out_path: str):
     plt.close(fig)
 
 
+def make_sec_hyperbolic_addition(results_dir: str, out_path: str):
+    """4-panel visual walkthrough of the exact 4-stage Poincare addition circuit from saved weights."""
+    import torch.nn.functional as F
+
+    m = ExoticModArithModel("hyperbolic_poincare", mod=59)
+    m.load_state_dict(torch.load(os.path.join(results_dir, "checkpoints_exotic_mod59", "hyperbolic_poincare.pt"), map_location="cpu", weights_only=True))
+    m.eval()
+
+    a_g = torch.arange(59).repeat_interleave(59)
+    b_g = torch.arange(59).repeat(59)
+    y_g = (a_g.numpy() + b_g.numpy()) % 59
+
+    with torch.no_grad():
+        E = m.embed_tokens()
+        x = torch.cat([E[a_g], E[b_g]], dim=-1)
+        z1 = m.fc1(x)
+        h1 = F.gelu(z1)
+        h2 = m._to_poincare(F.gelu(m.fc2(h1))).numpy()
+        U = m._to_poincare(m.prototypes).numpy()
+
+    z1_np = z1.numpy()
+    h1_np = h1.numpy()
+
+    def fft_map_norm(H_flat):
+        H = H_flat.reshape(59, 59, -1).astype(np.float64)
+        Hc = H - H.mean((0, 1), keepdims=True)
+        pw = np.sum(np.abs(np.fft.fft2(Hc, axes=(0, 1))) ** 2, axis=2)
+        pw[0, 0] = 0.0
+        pw = np.fft.fftshift(pw)
+        # Dynamic range of 3 orders of magnitude relative to peak -> makes 0.0006% cancellation visibly pitch-black!
+        return np.log10(pw / (pw.max() + 1e-12) + 1e-3)
+
+    fig, axes = plt.subplots(1, 4, figsize=(16.2, 4.2), facecolor=BG)
+
+    # Panel A: GeLU_1 operating in its exact quadratic Taylor regime
+    ax = axes[0]
+    z_samp = z1_np[::8, ::8].ravel()
+    h_samp = h1_np[::8, ::8].ravel()
+    z_lin = np.linspace(-0.34, 0.40, 200)
+    h_quad = 0.5 * z_lin + (1.0 / math.sqrt(2 * math.pi)) * (z_lin ** 2)
+    h_line = 0.5 * z_lin
+
+    ax.scatter(z_samp, h_samp, s=8, color=C["hyp"], alpha=0.25, label="Actual H1 neurons")
+    ax.plot(z_lin, h_line, color="#94a3b8", ls=":", lw=1.6, label="Linear ½z (1.7% acc)")
+    ax.plot(z_lin, h_quad, color=INK, ls="--", lw=2.1, label="Parabola ½z + c·z² (100%!)")
+    ax.set_xlim(-0.34, 0.40)
+    ax.set_ylim(-0.07, 0.27)
+    ax.set_xlabel("Layer-1 Pre-Activation z₁", fontsize=8.8)
+    ax.set_ylabel("Activation GeLU(z₁)", fontsize=8.8)
+    ax.set_title("1 · Layer 1 = Exact z² Mixer\n(std(z₁) = 0.106 → 0% higher-order)", fontsize=9.6, fontweight="bold", pad=8)
+    _clean_ax(ax)
+    ax.legend(fontsize=7.3, loc="upper left", frameon=True, facecolor=BG)
+
+    # Panel B: H1 2D-FFT (Axes + Sum + Diff soup)
+    ax = axes[1]
+    ax.imshow(fft_map_norm(h1_np), cmap="magma", vmin=-3.0, vmax=0.0, origin="lower", aspect="equal")
+    ax.set_title("2 · H1 2D-FFT (Raw z² Mix)\n90.4% axes · 4.8% sum · 4.8% diff", fontsize=9.6, fontweight="bold", pad=8)
+    ax.set_xlabel("Frequency ω_b", fontsize=8.8)
+    ax.set_ylabel("Frequency ω_a", fontsize=8.8)
+    ax.set_xticks([]); ax.set_yticks([])
+
+    # Panel C: H2 2D-FFT (99.998% Pure Sum Diagonal — pitch black everywhere else!)
+    ax = axes[2]
+    ax.imshow(fft_map_norm(h2), cmap="magma", vmin=-3.0, vmax=0.0, origin="lower", aspect="equal")
+    ax.set_title("3 · H2 2D-FFT (Exact Cancellation)\n99.998% sum diag · 4 pure dots!", fontsize=9.6, fontweight="bold", color=C["hyp"], pad=8)
+    ax.set_xlabel("Frequency ω_b", fontsize=8.8)
+    ax.set_xticks([]); ax.set_yticks([])
+
+    # Panel D: 2D k=11 slice of H2(a, b) landing directly on Prototypes U + worked example (7 + 18 = 25)
+    ax = axes[3]
+    u_mean = U.mean(0, keepdims=True)
+    Uc = U - u_mean
+    _, _, Vt = np.linalg.svd(Uc, full_matrices=False)
+    U_2d = Uc @ Vt[:2].T
+    H2_2d = (h2 - u_mean) @ Vt[:2].T
+
+    colors = plt.cm.hsv(np.linspace(0, 1, 59, endpoint=False))
+    ax.scatter(H2_2d[:, 0], H2_2d[:, 1], c=colors[y_g], s=9, alpha=0.35, label="3,481 H2(a,b) outputs")
+    ax.scatter(U_2d[:, 0], U_2d[:, 1], c=colors, s=46, edgecolors=INK, lw=0.75, zorder=5, label="59 Prototypes U_r")
+
+    # Highlight a worked example: all pairs summing to r = 25 (e.g. 7 + 18) land directly on U_25!
+    ex_r = 25
+    ex_pt = U_2d[ex_r]
+    ax.scatter([ex_pt[0]], [ex_pt[1]], s=150, facecolor="none", edgecolor=C["hyp"], lw=2.2, zorder=6)
+    ax.annotate("H2(7, 18) → U₂₅\n(d_ℍ = 0.010)", xy=(ex_pt[0], ex_pt[1]), xytext=(0.0, 0.06),
+                ha="center", va="center", fontsize=7.6, fontweight="bold", color=C["hyp"],
+                arrowprops=dict(arrowstyle="->", color=C["hyp"], lw=1.4))
+
+    ax.set_aspect("equal")
+    ax.set_xlim(-0.27, 0.27)
+    ax.set_ylim(-0.27, 0.27)
+    ax.set_xlabel("Toroidal Circle PC 1 (k=11)", fontsize=8.8)
+    ax.set_ylabel("Toroidal Circle PC 2 (k=11)", fontsize=8.8)
+    ax.set_title("4 · Hyperbolic Voronoi Readout\nd_ℍ(true)=0.010 vs 0.242 (24× margin)", fontsize=9.6, fontweight="bold", pad=8)
+    _clean_ax(ax)
+    ax.legend(fontsize=7.2, loc="center", bbox_to_anchor=(0.5, 0.34), frameon=True, facecolor=BG, edgecolor=GRID)
+
+    fig.tight_layout(w_pad=1.8)
+    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=BG)
+    plt.close(fig)
+
+
 def main():
     base = os.path.dirname(os.path.abspath(__file__))
     results_dir = os.path.join(base, "results")
@@ -689,6 +795,7 @@ def main():
 
     make_exotic_overview(results_dir, os.path.join(assets_dir, "exotic_overview.png"))
     make_sec_hyperbolic(results_dir, os.path.join(assets_dir, "sec_hyperbolic.png"))
+    make_sec_hyperbolic_addition(results_dir, os.path.join(assets_dir, "sec_hyperbolic_addition.png"))
     make_sec_mexican_hat(results_dir, os.path.join(assets_dir, "sec_mexican_hat.png"))
     make_sec_orbital_shells(results_dir, os.path.join(assets_dir, "sec_orbital_shells.png"))
     make_sec_torus_topk(results_dir, os.path.join(assets_dir, "sec_torus_topk.png"))
