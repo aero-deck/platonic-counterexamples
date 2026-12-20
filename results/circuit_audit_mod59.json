@@ -1,0 +1,473 @@
+{
+  "mod": 59,
+  "models": {
+    "l2_gelu": {
+      "train": {
+        "train_acc": 1.0,
+        "test_acc": 1.0,
+        "elapsed_s": 0.0
+      },
+      "fourier": {
+        "emb_top3_freq_energy": 0.4106319590475166,
+        "emb_top5_freq_energy": 0.6207635892937652,
+        "emb_dominant_freqs": [
+          26,
+          29,
+          18,
+          24,
+          16
+        ],
+        "emb_pc1_line_corr": 0.6410003306476861,
+        "emb_pc1_line_k": 26,
+        "ablation_curve": {
+          "1": 0.07983916997909546,
+          "2": 0.12751291692256927,
+          "3": 0.38311314582824707,
+          "5": 0.9856404662132263,
+          "8": 1.0,
+          "12": 1.0,
+          "20": 1.0,
+          "29": 1.0
+        },
+        "h1_fft": {
+          "top10_2d_fft_frac": 0.2901092047684758,
+          "top20_2d_fft_frac": 0.4864186152227236,
+          "diag_sum_frac": 0.12855858034434772,
+          "antidiag_diff_frac": 0.12795744721155566,
+          "axes_frac": 0.6768606078132621,
+          "broadband_other_frac": 0.06662336463083458,
+          "sum_invariance_r2": 0.12855858034434775
+        },
+        "h2_fft": {
+          "top10_2d_fft_frac": 0.6489471075530414,
+          "top20_2d_fft_frac": 0.8255047658740107,
+          "diag_sum_frac": 0.8945202877374345,
+          "antidiag_diff_frac": 0.014699342274466226,
+          "axes_frac": 0.021167003462142023,
+          "broadband_other_frac": 0.06961336652595733,
+          "sum_invariance_r2": 0.8945202877374346
+        }
+      },
+      "probes": {
+        "h1_probe_sum_acc": 0.9506031016657094,
+        "h1_probe_diff_acc": 0.8753589890867317,
+        "h1_probe_carry_raw_acc": 0.726593911545089,
+        "h1_probe_carry_aut_max_acc": 0.9810453762205629,
+        "h1_probe_carry_best_k": 18
+      },
+      "pruning": {
+        "h1": {
+          "alive_neurons": 256,
+          "min_neurons_95acc": 48,
+          "active_input_frac": 0.3625049293041229
+        },
+        "h2": {
+          "alive_neurons": 248,
+          "min_neurons_95acc": 32,
+          "active_input_frac": 0.33077478408813477
+        }
+      },
+      "stitching_vs_l2_gelu": {
+        "h1_fwd_sq": 1.0,
+        "h1_fwd_w": 1.0,
+        "h1_fwd_mlp": 1.0,
+        "h1_rev_sq": 1.0,
+        "h1_rev_w": 1.0,
+        "h1_rev_mlp": 1.0,
+        "h2_rev_sq": 1.0,
+        "h2_rev_w": 1.0,
+        "h2_rev_mlp": 1.0
+      }
+    },
+    "bilinear_clock": {
+      "train": {
+        "train_acc": 1.0,
+        "test_acc": 0.9988512396812439,
+        "elapsed_s": 0.0
+      },
+      "fourier": {
+        "emb_top3_freq_energy": 0.38254929564194473,
+        "emb_top5_freq_energy": 0.5715955313222747,
+        "emb_dominant_freqs": [
+          8,
+          20,
+          29,
+          5,
+          12
+        ],
+        "emb_pc1_line_corr": 0.7623320629979472,
+        "emb_pc1_line_k": 20,
+        "ablation_curve": {
+          "1": 0.1074095368385315,
+          "2": 0.28546813130378723,
+          "3": 0.562894880771637,
+          "5": 0.9718552827835083,
+          "8": 0.9879379868507385,
+          "12": 0.9982768297195435,
+          "20": 0.9988512396812439,
+          "29": 0.9988512396812439
+        },
+        "h1_fft": {
+          "top10_2d_fft_frac": 0.43638354355127656,
+          "top20_2d_fft_frac": 0.5643668303597967,
+          "diag_sum_frac": 0.77561613169655,
+          "antidiag_diff_frac": 0.0962855085198011,
+          "axes_frac": 0.011538153192202971,
+          "broadband_other_frac": 0.11656020659144604,
+          "sum_invariance_r2": 0.77561613169655
+        },
+        "h2_fft": {
+          "top10_2d_fft_frac": 0.5242691298250166,
+          "top20_2d_fft_frac": 0.6780616161113323,
+          "diag_sum_frac": 0.9197811872702145,
+          "antidiag_diff_frac": 0.020294742717209286,
+          "axes_frac": 0.003976596490279128,
+          "broadband_other_frac": 0.05594747352229713,
+          "sum_invariance_r2": 0.9197811872702145
+        }
+      },
+      "probes": {
+        "h1_probe_sum_acc": 0.9982768523836876,
+        "h1_probe_diff_acc": 0.2917863296955773,
+        "h1_probe_carry_raw_acc": 0.7478460654796094,
+        "h1_probe_carry_aut_max_acc": 0.8724870763928777,
+        "h1_probe_carry_best_k": 16
+      },
+      "pruning": {
+        "h1": {
+          "alive_neurons": 256,
+          "min_neurons_95acc": 96,
+          "active_input_frac": 0.26909148693084717
+        },
+        "h2": {
+          "alive_neurons": 254,
+          "min_neurons_95acc": 48,
+          "active_input_frac": 0.27464011311531067
+        }
+      },
+      "stitching_vs_l2_gelu": {
+        "h1_fwd_sq": 0.08960367739200592,
+        "h1_fwd_w": 0.4376794993877411,
+        "h1_fwd_mlp": 1.0,
+        "h1_rev_sq": 0.8655945062637329,
+        "h1_rev_w": 0.9684089422225952,
+        "h1_rev_mlp": 0.9954049587249756,
+        "h2_rev_sq": 0.9620907306671143,
+        "h2_rev_w": 0.9948305487632751,
+        "h2_rev_mlp": 0.9988512396812439
+      }
+    },
+    "nuclear_relu": {
+      "train": {
+        "train_acc": 1.0,
+        "test_acc": 1.0,
+        "elapsed_s": 0.0
+      },
+      "fourier": {
+        "emb_top3_freq_energy": 0.999787907027739,
+        "emb_top5_freq_energy": 0.9998239382011451,
+        "emb_dominant_freqs": [
+          24,
+          29,
+          20,
+          1,
+          28
+        ],
+        "emb_pc1_line_corr": 0.7775086279880914,
+        "emb_pc1_line_k": 24,
+        "ablation_curve": {
+          "1": 0.1763354390859604,
+          "2": 0.9931074380874634,
+          "3": 1.0,
+          "5": 1.0,
+          "8": 1.0,
+          "12": 1.0,
+          "20": 1.0,
+          "29": 1.0
+        },
+        "h1_fft": {
+          "top10_2d_fft_frac": 0.7334891866982762,
+          "top20_2d_fft_frac": 0.9374943768495226,
+          "diag_sum_frac": 0.11387791875396477,
+          "antidiag_diff_frac": 0.11368318497078321,
+          "axes_frac": 0.7692330485906348,
+          "broadband_other_frac": 0.003205847684617433,
+          "sum_invariance_r2": 0.11387791875396475
+        },
+        "h2_fft": {
+          "top10_2d_fft_frac": 0.9872494856280657,
+          "top20_2d_fft_frac": 0.9935555810712796,
+          "diag_sum_frac": 0.994505384769811,
+          "antidiag_diff_frac": 0.0005127389636656478,
+          "axes_frac": 0.0045689668697400515,
+          "broadband_other_frac": 0.00041290939678341324,
+          "sum_invariance_r2": 0.9945053847698109
+        }
+      },
+      "probes": {
+        "h1_probe_sum_acc": 0.7851809304997128,
+        "h1_probe_diff_acc": 0.9982768523836876,
+        "h1_probe_carry_raw_acc": 0.7403790924755888,
+        "h1_probe_carry_aut_max_acc": 0.945433658816772,
+        "h1_probe_carry_best_k": 20
+      },
+      "pruning": {
+        "h1": {
+          "alive_neurons": 237,
+          "min_neurons_95acc": 96,
+          "active_input_frac": 0.4209999740123749
+        },
+        "h2": {
+          "alive_neurons": 239,
+          "min_neurons_95acc": 128,
+          "active_input_frac": 0.8494646549224854
+        }
+      },
+      "stitching_vs_l2_gelu": {
+        "h1_fwd_sq": 0.2791499197483063,
+        "h1_fwd_w": 0.7800114750862122,
+        "h1_fwd_mlp": 0.7151062488555908,
+        "h1_rev_sq": 0.4491671323776245,
+        "h1_rev_w": 0.5537047386169434,
+        "h1_rev_mlp": 0.5146467685699463,
+        "h2_rev_sq": 0.7306146025657654,
+        "h2_rev_w": 0.9448592662811279,
+        "h2_rev_mlp": 1.0
+      }
+    },
+    "l1_polytope": {
+      "train": {
+        "train_acc": 1.0,
+        "test_acc": 0.9574956893920898,
+        "elapsed_s": 0.0
+      },
+      "fourier": {
+        "emb_top3_freq_energy": 0.7159625916910786,
+        "emb_top5_freq_energy": 0.8782728487179349,
+        "emb_dominant_freqs": [
+          14,
+          10,
+          23,
+          16,
+          3
+        ],
+        "emb_pc1_line_corr": 0.6563745216159125,
+        "emb_pc1_line_k": 14,
+        "ablation_curve": {
+          "1": 0.07983916997909546,
+          "2": 0.4319356679916382,
+          "3": 0.9264790415763855,
+          "5": 0.9971280694007874,
+          "8": 0.9959793090820312,
+          "12": 0.9890867471694946,
+          "20": 0.9753015637397766,
+          "29": 0.9574956893920898
+        },
+        "h1_fft": {
+          "top10_2d_fft_frac": 0.46548396773989537,
+          "top20_2d_fft_frac": 0.6794517124102301,
+          "diag_sum_frac": 0.08521513387250867,
+          "antidiag_diff_frac": 0.08506810862374814,
+          "axes_frac": 0.7681136106979047,
+          "broadband_other_frac": 0.06160314680583848,
+          "sum_invariance_r2": 0.08521513387250869
+        },
+        "h2_fft": {
+          "top10_2d_fft_frac": 0.7868632326713735,
+          "top20_2d_fft_frac": 0.8006381657790526,
+          "diag_sum_frac": 0.7979620161688298,
+          "antidiag_diff_frac": 0.009193989227003143,
+          "axes_frac": 0.03964754901184566,
+          "broadband_other_frac": 0.15319644559232154,
+          "sum_invariance_r2": 0.7979620161688298
+        }
+      },
+      "probes": {
+        "h1_probe_sum_acc": 0.5881677197013211,
+        "h1_probe_diff_acc": 0.2659391154508903,
+        "h1_probe_carry_raw_acc": 0.5875933371625502,
+        "h1_probe_carry_aut_max_acc": 0.8828259620907525,
+        "h1_probe_carry_best_k": 23
+      },
+      "pruning": {
+        "h1": {
+          "alive_neurons": 46,
+          "min_neurons_95acc": 48,
+          "active_input_frac": 0.044687408953905106
+        },
+        "h2": {
+          "alive_neurons": 13,
+          "min_neurons_95acc": 16,
+          "active_input_frac": 0.510693371295929
+        }
+      },
+      "stitching_vs_l2_gelu": {
+        "h1_fwd_sq": 0.033888570964336395,
+        "h1_fwd_w": 0.0384836308658123,
+        "h1_fwd_mlp": 0.7983916997909546,
+        "h1_rev_sq": 0.02871912717819214,
+        "h1_rev_w": 0.04480183869600296,
+        "h1_rev_mlp": 0.6456059813499451,
+        "h2_rev_sq": 0.1097070649266243,
+        "h2_rev_w": 0.13153360784053802,
+        "h2_rev_mlp": 0.9178633093833923
+      }
+    },
+    "linf_gelu": {
+      "train": {
+        "train_acc": 1.0,
+        "test_acc": 1.0,
+        "elapsed_s": 0.0
+      },
+      "fourier": {
+        "emb_top3_freq_energy": 0.3928544422720077,
+        "emb_top5_freq_energy": 0.6061723639887513,
+        "emb_dominant_freqs": [
+          29,
+          2,
+          19,
+          25,
+          26
+        ],
+        "emb_pc1_line_corr": 0.6437533142457461,
+        "emb_pc1_line_k": 29,
+        "ablation_curve": {
+          "1": 0.06662837415933609,
+          "2": 0.20390580594539642,
+          "3": 0.4376794993877411,
+          "5": 0.8581275343894958,
+          "8": 1.0,
+          "12": 1.0,
+          "20": 1.0,
+          "29": 1.0
+        },
+        "h1_fft": {
+          "top10_2d_fft_frac": 0.26649880757302985,
+          "top20_2d_fft_frac": 0.48337505399857983,
+          "diag_sum_frac": 0.10844421186648215,
+          "antidiag_diff_frac": 0.10812757070681397,
+          "axes_frac": 0.7287886824303108,
+          "broadband_other_frac": 0.05463953499639297,
+          "sum_invariance_r2": 0.10844421186648216
+        },
+        "h2_fft": {
+          "top10_2d_fft_frac": 0.5693873837077758,
+          "top20_2d_fft_frac": 0.7366531692252867,
+          "diag_sum_frac": 0.7505953689488511,
+          "antidiag_diff_frac": 0.022918296607943908,
+          "axes_frac": 0.12050632966224216,
+          "broadband_other_frac": 0.10598000478096278,
+          "sum_invariance_r2": 0.7505953689488513
+        }
+      },
+      "probes": {
+        "h1_probe_sum_acc": 0.9649626651349799,
+        "h1_probe_diff_acc": 0.9574956921309592,
+        "h1_probe_carry_raw_acc": 0.8035611717403791,
+        "h1_probe_carry_aut_max_acc": 0.9758759333716255,
+        "h1_probe_carry_best_k": 18
+      },
+      "pruning": {
+        "h1": {
+          "alive_neurons": 252,
+          "min_neurons_95acc": 64,
+          "active_input_frac": 0.5207473039627075
+        },
+        "h2": {
+          "alive_neurons": 256,
+          "min_neurons_95acc": 64,
+          "active_input_frac": 0.4548279643058777
+        }
+      },
+      "stitching_vs_l2_gelu": {
+        "h1_fwd_sq": 0.7662262916564941,
+        "h1_fwd_w": 0.894313633441925,
+        "h1_fwd_mlp": 0.9959793090820312,
+        "h1_rev_sq": 0.6524985432624817,
+        "h1_rev_w": 0.9333716034889221,
+        "h1_rev_mlp": 0.9988512396812439,
+        "h2_rev_sq": 0.9977024793624878,
+        "h2_rev_w": 1.0,
+        "h2_rev_mlp": 1.0
+      }
+    },
+    "line_1d_relu": {
+      "train": {
+        "train_acc": 0.9821839332580566,
+        "test_acc": 0.9569213390350342,
+        "elapsed_s": 35.76897406578064
+      },
+      "fourier": {
+        "emb_top3_freq_energy": 0.31069105465736074,
+        "emb_top5_freq_energy": 0.4650726032447996,
+        "emb_dominant_freqs": [
+          20,
+          17,
+          18,
+          28,
+          5
+        ],
+        "emb_pc1_line_corr": 0.3617883860059164,
+        "emb_pc1_line_k": 13,
+        "ablation_curve": {
+          "1": 0.01608271151781082,
+          "2": 0.017231475561857224,
+          "3": 0.01493394561111927,
+          "5": 0.016657093539834023,
+          "8": 0.02182653732597828,
+          "12": 0.025272831320762634,
+          "20": 0.05341757461428642,
+          "29": 0.9569213390350342
+        },
+        "h1_fft": {
+          "top10_2d_fft_frac": 0.22331584326851725,
+          "top20_2d_fft_frac": 0.39635256734212193,
+          "diag_sum_frac": 0.006926086270487989,
+          "antidiag_diff_frac": 0.00245230165837726,
+          "axes_frac": 0.89818224914007,
+          "broadband_other_frac": 0.0924393629310647,
+          "sum_invariance_r2": 0.006926086270487991
+        },
+        "h2_fft": {
+          "top10_2d_fft_frac": 0.167441519937705,
+          "top20_2d_fft_frac": 0.26689687320448574,
+          "diag_sum_frac": 0.08534427588331131,
+          "antidiag_diff_frac": 0.007598411642097143,
+          "axes_frac": 0.5482443006805316,
+          "broadband_other_frac": 0.3588130117940599,
+          "sum_invariance_r2": 0.08534427588331131
+        }
+      },
+      "probes": {
+        "h1_probe_sum_acc": 0.2205628948879954,
+        "h1_probe_diff_acc": 0.0068925904652498565,
+        "h1_probe_carry_raw_acc": 0.5542791499138426,
+        "h1_probe_carry_aut_max_acc": 0.7329121194715681,
+        "h1_probe_carry_best_k": 19
+      },
+      "pruning": {
+        "h1": {
+          "alive_neurons": 235,
+          "min_neurons_95acc": 256,
+          "active_input_frac": 0.3553408682346344
+        },
+        "h2": {
+          "alive_neurons": 39,
+          "min_neurons_95acc": 48,
+          "active_input_frac": 0.04261649027466774
+        }
+      },
+      "stitching_vs_l2_gelu": {
+        "h1_fwd_sq": 0.018380241468548775,
+        "h1_fwd_w": 0.019529005512595177,
+        "h1_fwd_mlp": 0.024124067276716232,
+        "h1_rev_sq": 0.012636415660381317,
+        "h1_rev_w": 0.1797817349433899,
+        "h1_rev_mlp": 0.018954623490571976,
+        "h2_rev_sq": 0.018954623490571976,
+        "h2_rev_w": 0.3118897080421448,
+        "h2_rev_mlp": 0.42389431595802307
+      }
+    }
+  }
+}
