@@ -164,7 +164,7 @@ class ExoticModArithModel(nn.Module):
         if variant == "projective_rp":
             self.prototypes = nn.Parameter(torch.randn(mod, d_hid) / math.sqrt(d_hid))
             self.log_temp = nn.Parameter(torch.tensor(math.log(8.0)))
-        elif variant == "hyperbolic_poincare":
+        elif variant in ("hyperbolic_poincare", "euclidean_proto"):
             self.prototypes = nn.Parameter(torch.randn(mod, d_hid) * 0.15)
             self.log_temp = nn.Parameter(torch.tensor(math.log(4.0)))
         elif variant == "bits6_mod64":
@@ -204,7 +204,7 @@ class ExoticModArithModel(nn.Module):
 
     def embed_tokens(self) -> torch.Tensor:
         E = self.emb_norm(self.emb.weight)
-        if self.variant == "hyperbolic_poincare":
+        if self.variant in ("hyperbolic_poincare", "euclidean_proto"):
             return self._to_poincare(E)
         return E
 
@@ -223,7 +223,7 @@ class ExoticModArithModel(nn.Module):
     def encode_from_embeddings(self, ea: torch.Tensor, eb: torch.Tensor) -> torch.Tensor:
         h1 = self.encode_h1_from_embeddings(ea, eb)
         h2 = self._act(self.hid_norm2(self.fc2(h1)))
-        if self.variant == "hyperbolic_poincare":
+        if self.variant in ("hyperbolic_poincare", "euclidean_proto"):
             return self._to_poincare(h2)
         return h2
 
@@ -238,12 +238,15 @@ class ExoticModArithModel(nn.Module):
             un = F.normalize(self.prototypes, dim=-1)
             sim = (hn @ un.T).abs()
             return self.log_temp.exp().clamp(0.5, 40.0) * sim
-        if self.variant == "hyperbolic_poincare":
-            # Exact Poincaré ball hyperbolic distance
+        if self.variant in ("hyperbolic_poincare", "euclidean_proto"):
             u = self._to_poincare(self.prototypes)
             sq_h = h.pow(2).sum(dim=-1, keepdim=True)      # (B, 1)
             sq_u = u.pow(2).sum(dim=-1).unsqueeze(0)       # (1, mod)
             sq_diff = (sq_h + sq_u - 2.0 * (h @ u.T)).clamp(min=1e-7)
+            if self.variant == "euclidean_proto":
+                dist = torch.sqrt(sq_diff)
+                return -self.log_temp.exp().clamp(0.2, 40.0) * dist
+            # Exact Poincaré ball hyperbolic distance
             denom = ((1.0 - sq_h) * (1.0 - sq_u)).clamp(min=1e-5)
             arg = (1.0 + 2.0 * sq_diff / denom).clamp(min=1.0 + 1e-6)
             dist = torch.acosh(arg)
@@ -275,7 +278,7 @@ def compute_exotic_loss_and_reg(model: ExoticModArithModel, a: torch.Tensor, b: 
     mlp_params = [p for n, p in model.named_parameters() if not n.startswith("emb.") and p.ndim >= 2]
     mlp_l2 = sum(p.pow(2).sum() for p in mlp_params)
 
-    if v in ("l2_baseline", "l2_mod64", "projective_rp", "hyperbolic_poincare", "bits6_mod64"):
+    if v in ("l2_baseline", "l2_mod64", "projective_rp", "hyperbolic_poincare", "euclidean_proto", "bits6_mod64"):
         reg = 1e-3 * E_raw.pow(2).sum() + 3e-4 * mlp_l2
 
     elif v == "torus_linf2":
@@ -399,10 +402,10 @@ def train_exotic(variant: str, mod: int, data, steps: int = 4500, lr: float = 3e
         cv = float(np.mean(br.std(axis=1) / (br.mean(axis=1) + 1e-8)))
         extra = f"block_radii_cv={cv:.2f} (0=exact flat torus)"
         extra_dict = {"block_radii_cv": cv}
-    elif variant == "hyperbolic_poincare":
+    elif variant in ("hyperbolic_poincare", "euclidean_proto"):
         radii = np.linalg.norm(E, axis=-1)
-        extra = f"poincare_r={radii.mean():.2f}±{radii.std():.2f}"
-        extra_dict = {"poincare_r_mean": float(radii.mean())}
+        extra = f"ball_r={radii.mean():.2f}±{radii.std():.2f}"
+        extra_dict = {"ball_r_mean": float(radii.mean()), "ball_r_std": float(radii.std())}
 
     e_geom = geometry_summary(E)
     h2_geom = geometry_summary(H2_te)
@@ -533,6 +536,7 @@ def run_suite(suite: str, out_dir: str):
             ("astroid_p05", 5000, 3e-3, 8),
             ("projective_rp", 5000, 3e-3, 9),
             ("hyperbolic_poincare", 5000, 3e-3, 10),
+            ("euclidean_proto", 5000, 3e-3, 11),
         ]
         ref_name = "l2_baseline"
     else:

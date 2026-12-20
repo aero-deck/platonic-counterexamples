@@ -1,0 +1,331 @@
+{
+  "mod59_50pct": {
+    "l2_dot": [
+      {
+        "kind": "l2_dot",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.9994255900382996,
+        "best_te": 0.9994255900382996,
+        "step_tr99": 50,
+        "step_te50": 350,
+        "step_te95": 800,
+        "step_te99": 950,
+        "elapsed_s": 6.7980029582977295,
+        "extra": {}
+      },
+      {
+        "kind": "l2_dot",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 0.9994255900382996,
+        "best_te": 0.9994255900382996,
+        "step_tr99": 50,
+        "step_te50": 350,
+        "step_te95": 350,
+        "step_te99": 500,
+        "elapsed_s": 4.225295066833496,
+        "extra": {}
+      }
+    ],
+    "euclidean_proto": [
+      {
+        "kind": "euclidean_proto",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 1.0,
+        "best_te": 1.0,
+        "step_tr99": 200,
+        "step_te50": 200,
+        "step_te95": 200,
+        "step_te99": 250,
+        "elapsed_s": 1.5058979988098145,
+        "extra": {}
+      },
+      {
+        "kind": "euclidean_proto",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 1.0,
+        "best_te": 1.0,
+        "step_tr99": 200,
+        "step_te50": 150,
+        "step_te95": 200,
+        "step_te99": 200,
+        "elapsed_s": 1.2765262126922607,
+        "extra": {}
+      }
+    ],
+    "hyperbolic_poincare": [
+      {
+        "kind": "hyperbolic_poincare",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.9994255900382996,
+        "best_te": 0.9994255900382996,
+        "step_tr99": 150,
+        "step_te50": 200,
+        "step_te95": 250,
+        "step_te99": 250,
+        "elapsed_s": 1.8497169017791748,
+        "extra": {}
+      },
+      {
+        "kind": "hyperbolic_poincare",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 1.0,
+        "best_te": 1.0,
+        "step_tr99": 150,
+        "step_te50": 150,
+        "step_te95": 150,
+        "step_te99": 150,
+        "elapsed_s": 1.6699421405792236,
+        "extra": {}
+      }
+    ]
+  },
+  "mod59_30pct": {
+    "l2_dot": [
+      {
+        "kind": "l2_dot",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.17193269729614258,
+        "best_te": 0.17193269729614258,
+        "step_tr99": 50,
+        "step_te50": null,
+        "step_te95": null,
+        "step_te99": null,
+        "elapsed_s": 19.09492516517639,
+        "extra": {}
+      },
+      {
+        "kind": "l2_dot",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 0.7894952893257141,
+        "best_te": 0.7894952893257141,
+        "step_tr99": 50,
+        "step_te50": 4300,
+        "step_te95": null,
+        "step_te99": null,
+        "elapsed_s": 18.9146728515625,
+        "extra": {}
+      }
+    ],
+    "euclidean_proto": [
+      {
+        "kind": "euclidean_proto",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.9995896816253662,
+        "best_te": 0.9995896816253662,
+        "step_tr99": 250,
+        "step_te50": 500,
+        "step_te95": 500,
+        "step_te99": 500,
+        "elapsed_s": 2.3766069412231445,
+        "extra": {}
+      },
+      {
+        "kind": "euclidean_proto",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 1.0,
+        "best_te": 1.0,
+        "step_tr99": 250,
+        "step_te50": 400,
+        "step_te95": 450,
+        "step_te99": 450,
+        "elapsed_s": 2.2199549674987793,
+        "extra": {}
+      }
+    ],
+    "hyperbolic_poincare": [
+      {
+        "kind": "hyperbolic_poincare",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 1.0,
+        "best_te": 1.0,
+        "step_tr99": 150,
+        "step_te50": 300,
+        "step_te95": 350,
+        "step_te99": 350,
+        "elapsed_s": 1.6470820903778076,
+        "extra": {}
+      },
+      {
+        "kind": "hyperbolic_poincare",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 0.9995896816253662,
+        "best_te": 0.9995896816253662,
+        "step_tr99": 150,
+        "step_te50": 450,
+        "step_te95": 500,
+        "step_te99": 500,
+        "elapsed_s": 2.3612210750579834,
+        "extra": {}
+      }
+    ]
+  },
+  "s5_40pct": {
+    "l2_dot": [
+      {
+        "kind": "l2_dot",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.0017361111240461469,
+        "best_te": 0.0021990740206092596,
+        "step_tr99": 200,
+        "step_te50": null,
+        "step_te95": null,
+        "step_te99": null,
+        "elapsed_s": 10.780409812927246,
+        "extra": {}
+      }
+    ],
+    "euclidean_proto": [
+      {
+        "kind": "euclidean_proto",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.9173611402511597,
+        "best_te": 0.9173611402511597,
+        "step_tr99": 1600,
+        "step_te50": 2200,
+        "step_te95": null,
+        "step_te99": null,
+        "elapsed_s": 11.162430047988892,
+        "extra": {}
+      }
+    ],
+    "hyperbolic_poincare": [
+      {
+        "kind": "hyperbolic_poincare",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.03912036865949631,
+        "best_te": 0.03912036865949631,
+        "step_tr99": 1150,
+        "step_te50": null,
+        "step_te95": null,
+        "step_te99": null,
+        "elapsed_s": 13.808108806610107,
+        "extra": {}
+      }
+    ]
+  },
+  "tree_lca_63": {
+    "l2_dot": [
+      {
+        "kind": "l2_dot",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.9722921848297119,
+        "best_te": 0.9773299694061279,
+        "step_tr99": 100,
+        "step_te50": 50,
+        "step_te95": 100,
+        "step_te99": null,
+        "elapsed_s": 19.95001792907715,
+        "extra": {
+          "depth_radius_corr": 0.059887532975372755,
+          "root_radius": 5.8503265380859375,
+          "leaf_mean_radius": 5.727095603942871
+        }
+      },
+      {
+        "kind": "l2_dot",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 0.9702770709991455,
+        "best_te": 0.9732997417449951,
+        "step_tr99": 100,
+        "step_te50": 50,
+        "step_te95": 300,
+        "step_te99": null,
+        "elapsed_s": 19.821503162384033,
+        "extra": {
+          "depth_radius_corr": -0.007055721156735184,
+          "root_radius": 5.949450969696045,
+          "leaf_mean_radius": 5.746820449829102
+        }
+      }
+    ],
+    "euclidean_proto": [
+      {
+        "kind": "euclidean_proto",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.9808564186096191,
+        "best_te": 0.982367753982544,
+        "step_tr99": 400,
+        "step_te50": 50,
+        "step_te95": 250,
+        "step_te99": null,
+        "elapsed_s": 19.040043115615845,
+        "extra": {
+          "depth_radius_corr": 0.7379115568779194,
+          "root_radius": 0.11678511649370193,
+          "leaf_mean_radius": 0.3932437002658844
+        }
+      },
+      {
+        "kind": "euclidean_proto",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 0.9768261909484863,
+        "best_te": 0.9813601970672607,
+        "step_tr99": 400,
+        "step_te50": 50,
+        "step_te95": 250,
+        "step_te99": null,
+        "elapsed_s": 19.737501859664917,
+        "extra": {
+          "depth_radius_corr": 0.7514538073733811,
+          "root_radius": 0.03616054356098175,
+          "leaf_mean_radius": 0.36874520778656006
+        }
+      }
+    ],
+    "hyperbolic_poincare": [
+      {
+        "kind": "hyperbolic_poincare",
+        "seed": 0,
+        "final_tr": 1.0,
+        "final_te": 0.982367753982544,
+        "best_te": 0.9828715324401855,
+        "step_tr99": 200,
+        "step_te50": 50,
+        "step_te95": 150,
+        "step_te99": null,
+        "elapsed_s": 21.28440499305725,
+        "extra": {
+          "depth_radius_corr": 0.20725069627368065,
+          "root_radius": 0.27351629734039307,
+          "leaf_mean_radius": 0.21317315101623535
+        }
+      },
+      {
+        "kind": "hyperbolic_poincare",
+        "seed": 1,
+        "final_tr": 1.0,
+        "final_te": 0.9758186340332031,
+        "best_te": 0.9813601970672607,
+        "step_tr99": 200,
+        "step_te50": 50,
+        "step_te95": 150,
+        "step_te99": null,
+        "elapsed_s": 21.062610864639282,
+        "extra": {
+          "depth_radius_corr": 0.3295648460951904,
+          "root_radius": 0.23020082712173462,
+          "leaf_mean_radius": 0.24467119574546814
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "entity_rel_1024": {
+    "with_reg": {
+      "l2_dot": {
+        "kind": "l2_dot",
+        "use_reg": true,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.3290126621723175,
+        "s50": 25,
+        "s90": 25,
+        "s99": 25,
+        "s100": 25,
+        "elapsed_s": 0.2133638858795166
+      },
+      "euclidean_proto": {
+        "kind": "euclidean_proto",
+        "use_reg": true,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.14777542650699615,
+        "s50": 125,
+        "s90": 175,
+        "s99": 225,
+        "s100": 275,
+        "elapsed_s": 1.130328893661499
+      },
+      "hyperbolic_poincare": {
+        "kind": "hyperbolic_poincare",
+        "use_reg": true,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.10842164605855942,
+        "s50": 100,
+        "s90": 125,
+        "s99": 150,
+        "s100": 150,
+        "elapsed_s": 0.7174608707427979
+      }
+    },
+    "no_reg": {
+      "l2_dot": {
+        "kind": "l2_dot",
+        "use_reg": false,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.3361668288707733,
+        "s50": 25,
+        "s90": 25,
+        "s99": 25,
+        "s100": 25,
+        "elapsed_s": 0.0931861400604248
+      },
+      "euclidean_proto": {
+        "kind": "euclidean_proto",
+        "use_reg": false,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.13702338933944702,
+        "s50": 100,
+        "s90": 125,
+        "s99": 150,
+        "s100": 175,
+        "elapsed_s": 0.6571121215820312
+      },
+      "hyperbolic_poincare": {
+        "kind": "hyperbolic_poincare",
+        "use_reg": false,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.16847741603851318,
+        "s50": 75,
+        "s90": 125,
+        "s99": 125,
+        "s100": 125,
+        "elapsed_s": 0.5529887676239014
+      }
+    }
+  },
+  "random_pairs_2500": {
+    "with_reg": {
+      "l2_dot": {
+        "kind": "l2_dot",
+        "use_reg": true,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.03492114692926407,
+        "s50": 25,
+        "s90": 50,
+        "s99": 50,
+        "s100": 50,
+        "elapsed_s": 0.3839271068572998
+      },
+      "euclidean_proto": {
+        "kind": "euclidean_proto",
+        "use_reg": true,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.20778073370456696,
+        "s50": 225,
+        "s90": 300,
+        "s99": 350,
+        "s100": 400,
+        "elapsed_s": 3.2496678829193115
+      },
+      "hyperbolic_poincare": {
+        "kind": "hyperbolic_poincare",
+        "use_reg": true,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.1541745364665985,
+        "s50": 150,
+        "s90": 200,
+        "s99": 225,
+        "s100": 250,
+        "elapsed_s": 2.160033941268921
+      }
+    },
+    "no_reg": {
+      "l2_dot": {
+        "kind": "l2_dot",
+        "use_reg": false,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.036389827728271484,
+        "s50": 25,
+        "s90": 50,
+        "s99": 50,
+        "s100": 50,
+        "elapsed_s": 0.3730659484863281
+      },
+      "euclidean_proto": {
+        "kind": "euclidean_proto",
+        "use_reg": false,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.033567875623703,
+        "s50": 125,
+        "s90": 175,
+        "s99": 200,
+        "s100": 275,
+        "elapsed_s": 2.053191900253296
+      },
+      "hyperbolic_poincare": {
+        "kind": "hyperbolic_poincare",
+        "use_reg": false,
+        "best_acc": 1.0,
+        "final_acc": 1.0,
+        "final_ce": 0.04103127494454384,
+        "s50": 125,
+        "s90": 150,
+        "s99": 175,
+        "s100": 200,
+        "elapsed_s": 1.6542561054229736
+      }
+    }
+  }
+}

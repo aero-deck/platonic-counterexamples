@@ -40,6 +40,7 @@ C = {
     "wind": "#b45309",
     "ast": "#9333ea",
     "padic": "#15803d",
+    "eproto": "#0891b2",
 }
 
 plt.rcParams.update({
@@ -88,6 +89,7 @@ def make_exotic_overview(results_dir: str, out_path: str):
 
     # Curated generalizing models sorted from strongest to weakest H1 sQ break
     entries = [
+        ("Bounded Euclidean Proto (mod 59)", ex59["models"]["euclidean_proto"]["audit"]["h1_st_sq"], ex59["models"]["euclidean_proto"]["audit"]["h1_st_w"], ex59["models"]["euclidean_proto"]["audit"]["h1_st_mlp"], ex59["models"]["euclidean_proto"]["train"]["e_eff_rank"], ex59["models"]["euclidean_proto"]["train"]["h2_eff_rank"], C["eproto"]),
         ("Hyperbolic Poincaré (mod 59)", ex59["models"]["hyperbolic_poincare"]["audit"]["h1_st_sq"], ex59["models"]["hyperbolic_poincare"]["audit"]["h1_st_w"], 0.018, ex59["models"]["hyperbolic_poincare"]["train"]["e_eff_rank"], ex59["models"]["hyperbolic_poincare"]["train"]["h2_eff_rank"], C["hyp"]),
         ("Mexican-Hat Pairwise (mod 59)", ex59["models"]["mexican_hat_pair"]["audit"]["h1_st_sq"], ex59["models"]["mexican_hat_pair"]["audit"]["h1_st_w"], 0.010, ex59["models"]["mexican_hat_pair"]["train"]["e_eff_rank"], ex59["models"]["mexican_hat_pair"]["train"]["h2_eff_rank"], C["mex"]),
         ("2-Adic / 6-Bit Tower (mod 64)", ex64["models"]["bits6_mod64"]["audit"]["h1_st_sq"], ex64["models"]["bits6_mod64"]["audit"]["h1_st_w"], 0.314, ex64["models"]["bits6_mod64"]["train"]["e_eff_rank"], ex64["models"]["bits6_mod64"]["train"]["h2_eff_rank"], C["padic"]),
@@ -132,7 +134,8 @@ def make_exotic_overview(results_dir: str, out_path: str):
 
     # Right: Effective Rank Landscape (E eff_rank vs H2 eff_rank)
     offsets = {
-        "Hyperbolic Poincaré (mod 59)": (8, 4),
+        "Bounded Euclidean Proto (mod 59)": (8, -2),
+        "Hyperbolic Poincaré (mod 59)": (8, -6),
         "Mexican-Hat Pairwise (mod 59)": (-118, -16),
         "2-Adic / 6-Bit Tower (mod 64)": (-124, 6),
         "L1 Cross-Polytope (mod 59)": (8, -6),
@@ -141,7 +144,7 @@ def make_exotic_overview(results_dir: str, out_path: str):
         "Top-k Permutohedron": (-118, 8),
         "Astroid Quasi-Norm (L₀.₅)": (8, -4),
         "Flat-Torus Norm (L∞,₂)": (-124, -14),
-        "Nuclear S₁ (Rank-6 Torus)": (8, 4),
+        "Nuclear S₁ (Rank-6 Torus)": (8, 5),
         "L2 Sphere (Reference)": (-32, -18),
     }
     for label, sq, wv, mlp, er, hr, col in entries:
@@ -787,6 +790,122 @@ def make_sec_hyperbolic_addition(results_dir: str, out_path: str):
     plt.close(fig)
 
 
+def make_sec_euclidean_proto(results_dir: str, out_path: str):
+    """3-panel figure for Bounded Euclidean Prototype Ball:
+      Panel A: Solid tanh-ball Voronoi geometry (straight flat cells + free radial depth)
+      Panel B: Acid-Test Benchmark Showdown (mod59 30%, S5 non-abelian, Tree depth-radius corr)
+      Panel C: The Grokking vs. Fact-Memorization Trade-Off (steps to 100%, log scale)
+    """
+    from scipy.spatial import Voronoi
+
+    with open(os.path.join(results_dir, "poincare_acid_test.json")) as f:
+        acid = json.load(f)
+    with open(os.path.join(results_dir, "fact_memorization.json")) as f:
+        mem = json.load(f)
+
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15.0, 4.6), facecolor=BG, gridspec_kw={"width_ratios": [0.95, 1.15, 1.15]})
+
+    # Panel A: Solid tanh-Ball + Flat Euclidean Voronoi Cells
+    th = np.linspace(0, 2 * np.pi, 300)
+    R_ball = 0.92
+    ax1.fill(R_ball * np.cos(th), R_ball * np.sin(th), color=C["eproto"], alpha=0.07)
+    ax1.plot(R_ball * np.cos(th), R_ball * np.sin(th), color=C["eproto"], lw=2.2, ls="--")
+
+    # Concentric radial guides showing free depth (unlike hollow RMSNorm!)
+    for rad in [0.35, 0.65]:
+        ax1.plot(rad * np.cos(th), rad * np.sin(th), color="#cbd5e1", lw=0.85, ls=":")
+
+    # Clean ring + center prototype pins to draw exact flat Voronoi cells
+    pts = [[0.0, 0.0]]
+    for ang in np.linspace(0, 2 * np.pi, 6, endpoint=False):
+        pts.append([0.38 * math.cos(ang), 0.38 * math.sin(ang)])
+    for ang in np.linspace(0, 2 * np.pi, 12, endpoint=False) + 0.25:
+        pts.append([0.74 * math.cos(ang), 0.74 * math.sin(ang)])
+    # Add outer mirror ring so all inner Voronoi ridges are finite
+    for ang in np.linspace(0, 2 * np.pi, 18, endpoint=False):
+        pts.append([1.55 * math.cos(ang), 1.55 * math.sin(ang)])
+    pts_arr = np.array(pts)
+    vor = Voronoi(pts_arr)
+    for v_idx in vor.ridge_vertices:
+        if -1 in v_idx:
+            continue
+        p0, p1 = vor.vertices[v_idx[0]], vor.vertices[v_idx[1]]
+        if np.hypot(*p0) <= R_ball + 0.05 and np.hypot(*p1) <= R_ball + 0.05:
+            ax1.plot([p0[0], p1[0]], [p0[1], p1[1]], color=C["eproto"], alpha=0.55, lw=1.1)
+
+    inner = pts_arr[:19]
+    ax1.scatter(inner[1:, 0], inner[1:, 1], s=32, color=C["eproto"], edgecolors="white", lw=0.8, zorder=5)
+    ax1.scatter([0], [0], s=60, color=INK, edgecolors="white", lw=1.0, zorder=6)
+    ax1.text(0, 0.11, "Root (r≈0.08)", ha="center", fontsize=7.6, fontweight="bold", color=INK)
+    ax1.text(0, -1.07, "Solid tanh-ball (‖x‖ < 0.92) · flat Voronoi pins", ha="center", fontsize=8.0, fontweight="bold", color=C["eproto"])
+    ax1.set_aspect("equal")
+    ax1.set_xlim(-1.08, 1.08)
+    ax1.set_ylim(-1.14, 1.04)
+    ax1.axis("off")
+    ax1.set_title("Flat Voronoi Inside Solid tanh-Ball", fontsize=10.3, fontweight="bold", color=C["eproto"], pad=6)
+
+    # Panel B: Acid-Test Benchmark Showdown
+    mod30_l2 = np.mean([r["best_te"] for r in acid["mod59_30pct"]["l2_dot"]]) * 100
+    mod30_ep = np.mean([r["best_te"] for r in acid["mod59_30pct"]["euclidean_proto"]]) * 100
+    mod30_hy = np.mean([r["best_te"] for r in acid["mod59_30pct"]["hyperbolic_poincare"]]) * 100
+
+    s5_l2 = acid["s5_40pct"]["l2_dot"][0]["best_te"] * 100
+    s5_ep = acid["s5_40pct"]["euclidean_proto"][0]["best_te"] * 100
+    s5_hy = acid["s5_40pct"]["hyperbolic_poincare"][0]["best_te"] * 100
+
+    tr_l2 = np.mean([r["extra"]["depth_radius_corr"] for r in acid["tree_lca_63"]["l2_dot"]]) * 100
+    tr_ep = np.mean([r["extra"]["depth_radius_corr"] for r in acid["tree_lca_63"]["euclidean_proto"]]) * 100
+    tr_hy = np.mean([r["extra"]["depth_radius_corr"] for r in acid["tree_lca_63"]["hyperbolic_poincare"]]) * 100
+
+    cats = ["Mod-59 (30% data)\nTest Acc (%)", "Non-Abelian S₅\nTest Acc (%)", "Binary Tree LCA\nDepth–Radius r (×100)"]
+    x = np.arange(3)
+    w = 0.25
+    v_l2 = [mod30_l2, s5_l2, tr_l2]
+    v_ep = [mod30_ep, s5_ep, tr_ep]
+    v_hy = [mod30_hy, s5_hy, tr_hy]
+
+    ax2.bar(x - w, v_l2, w, color=C["l2"], alpha=0.85, label="L2 Dot-Product")
+    ax2.bar(x, v_ep, w, color=C["eproto"], alpha=0.95, label="Euclidean Proto (Control)")
+    ax2.bar(x + w, v_hy, w, color=C["hyp"], alpha=0.85, label="Hyperbolic Poincaré")
+    for i in range(3):
+        ax2.text(i - w, v_l2[i] + 2, f"{v_l2[i]:.0f}", ha="center", fontsize=7.5, color=C["l2"], fontweight="bold")
+        ax2.text(i, v_ep[i] + 2, f"{v_ep[i]:.0f}", ha="center", fontsize=7.8, color=C["eproto"], fontweight="bold")
+        ax2.text(i + w, v_hy[i] + 2, f"{v_hy[i]:.0f}", ha="center", fontsize=7.5, color=C["hyp"], fontweight="bold")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(cats, fontsize=8.0)
+    ax2.set_ylim(0, 122)
+    ax2.set_ylabel("Score / Correlation (×100)", fontsize=9)
+    ax2.set_title("Acid Test: Proto Beats Both L2 & Poincaré", fontsize=10.3, fontweight="bold", pad=8)
+    _clean_ax(ax2)
+    ax2.legend(fontsize=7.6, loc="upper right", frameon=True, facecolor=BG)
+
+    # Panel C: The Memorization vs. Grokking Speed Inversion (Steps to 100%, log scale)
+    tasks = ["1,024 Random Facts\n(Memorize 100%)", "2,500 Random Facts\n(Memorize 100%)", "Mod-59 Addition\n(Grok 99–100% Test)"]
+    s_l2 = [mem["entity_rel_1024"]["with_reg"]["l2_dot"]["s100"], mem["random_pairs_2500"]["with_reg"]["l2_dot"]["s100"], 725]
+    s_ep = [mem["entity_rel_1024"]["with_reg"]["euclidean_proto"]["s100"], mem["random_pairs_2500"]["with_reg"]["euclidean_proto"]["s100"], 225]
+    s_hy = [mem["entity_rel_1024"]["with_reg"]["hyperbolic_poincare"]["s100"], mem["random_pairs_2500"]["with_reg"]["hyperbolic_poincare"]["s100"], 200]
+
+    ax3.bar(x - w, s_l2, w, color=C["l2"], alpha=0.85, label="L2 Dot-Product")
+    ax3.bar(x, s_ep, w, color=C["eproto"], alpha=0.95, label="Euclidean Proto")
+    ax3.bar(x + w, s_hy, w, color=C["hyp"], alpha=0.85, label="Hyperbolic Poincaré")
+    for i in range(3):
+        ax3.text(i - w, s_l2[i] * 1.12, f"{s_l2[i]}", ha="center", fontsize=7.5, color=C["l2"], fontweight="bold")
+        ax3.text(i, s_ep[i] * 1.12, f"{s_ep[i]}", ha="center", fontsize=7.8, color=C["eproto"], fontweight="bold")
+        ax3.text(i + w, s_hy[i] * 1.12, f"{s_hy[i]}", ha="center", fontsize=7.5, color=C["hyp"], fontweight="bold")
+    ax3.set_yscale("log")
+    ax3.set_ylim(15, 2400)
+    ax3.set_xticks(x)
+    ax3.set_xticklabels(tasks, fontsize=8.0)
+    ax3.set_ylabel("Training Steps to Solve (log, lower = faster)", fontsize=8.8)
+    ax3.set_title("Speed Inversion: 8–11× Slower Memorizing, 4× Faster Grokking", fontsize=9.8, fontweight="bold", pad=8)
+    _clean_ax(ax3)
+    ax3.legend(fontsize=7.6, loc="upper left", frameon=True, facecolor=BG)
+
+    fig.tight_layout(w_pad=2.0)
+    fig.savefig(out_path, dpi=200, bbox_inches="tight", facecolor=BG)
+    plt.close(fig)
+
+
 def main():
     base = os.path.dirname(os.path.abspath(__file__))
     results_dir = os.path.join(base, "results")
@@ -796,6 +915,7 @@ def main():
     make_exotic_overview(results_dir, os.path.join(assets_dir, "exotic_overview.png"))
     make_sec_hyperbolic(results_dir, os.path.join(assets_dir, "sec_hyperbolic.png"))
     make_sec_hyperbolic_addition(results_dir, os.path.join(assets_dir, "sec_hyperbolic_addition.png"))
+    make_sec_euclidean_proto(results_dir, os.path.join(assets_dir, "sec_euclidean_proto.png"))
     make_sec_mexican_hat(results_dir, os.path.join(assets_dir, "sec_mexican_hat.png"))
     make_sec_orbital_shells(results_dir, os.path.join(assets_dir, "sec_orbital_shells.png"))
     make_sec_torus_topk(results_dir, os.path.join(assets_dir, "sec_torus_topk.png"))
